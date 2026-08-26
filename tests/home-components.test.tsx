@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { AppStateProvider } from "@/lib/data/AppStateProvider";
+import { WorldProvider } from "@/components/worlds/WorldProvider";
 import HomePage from "@/app/home/page";
 import { initialAppState, STORAGE_KEY } from "@/lib/data/schema";
 import { createLearnerProfile } from "@/lib/data/factories";
@@ -28,7 +29,7 @@ function baseState(learners: LearnerProfile[], activeId: string | null): AppStat
   return { ...initialAppState(), learners, activeLearnerId: activeId };
 }
 function Providers({ children }: { children: ReactNode }) {
-  return <AppStateProvider>{children}</AppStateProvider>;
+  return <AppStateProvider><WorldProvider>{children}</WorldProvider></AppStateProvider>;
 }
 
 const ada = createLearnerProfile({

@@ -42,6 +42,10 @@ export const PRIMARY_NAV_ITEMS = NAV_ITEMS.filter((item) => item.primary);
 export const SHELL_EXCLUDED_PREFIXES = ["/setup"];
 
 export function isShellExcluded(pathname: string): boolean {
+  // The public landing/profile gate is a full-bleed introduction, not an
+  // authenticated app destination. Showing the learner sidebar here made the
+  // first screen feel like a broken dashboard.
+  if (pathname === "/") return true;
   // Print views render chrome-free.
   if (pathname.endsWith("/print")) return true;
   return SHELL_EXCLUDED_PREFIXES.some(

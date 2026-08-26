@@ -117,6 +117,10 @@ export interface LearnerProfile {
   selectedSupportLevels: Partial<Record<LearningDomain, SupportLevel>>;
 
   parentId?: string;
+  /** Chosen world/theme id (cosmetic skin only — never affects difficulty or
+   *  safety). Optional + additive (schema v7). A plain string to keep the data
+   *  layer decoupled from the worlds registry; unknown ids fall back safely. */
+  themeId?: string;
   createdAt: string;
   updatedAt: string;
 }

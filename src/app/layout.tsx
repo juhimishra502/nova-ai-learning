@@ -4,6 +4,7 @@ import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 import { AppStateProvider } from "@/lib/data/AppStateProvider";
 import { SetupDraftProvider } from "@/components/setup/SetupDraftProvider";
+import { WorldProvider } from "@/components/worlds/WorldProvider";
 
 // Fonts are bundled locally (variable woff2, latin subset) so the production
 // build has NO build-time network dependency on Google Fonts. Same
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${fredoka.variable} ${nunito.variable} h-full antialiased`}
     >
       <body className="min-h-full">
@@ -65,9 +67,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to main content
         </a>
         <AppStateProvider>
-          <SetupDraftProvider>
-            <AppShell>{children}</AppShell>
-          </SetupDraftProvider>
+          <WorldProvider>
+            <SetupDraftProvider>
+              <AppShell>{children}</AppShell>
+            </SetupDraftProvider>
+          </WorldProvider>
         </AppStateProvider>
       </body>
     </html>

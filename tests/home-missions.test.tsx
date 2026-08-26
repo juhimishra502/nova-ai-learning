@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { AppStateProvider } from "@/lib/data/AppStateProvider";
+import { WorldProvider } from "@/components/worlds/WorldProvider";
 import { SetupDraftProvider } from "@/components/setup/SetupDraftProvider";
 import HomePage from "@/app/home/page";
 import MissionsPage from "@/app/missions/page";
@@ -34,7 +35,7 @@ import { buildArtifact, buildThinkingTrail } from "@/lib/mission/frostclaw/artif
 import type { AppState, LearnerProfile, MissionSession } from "@/lib/data/types";
 
 function Providers({ children }: { children: ReactNode }) {
-  return <AppStateProvider><SetupDraftProvider>{children}</SetupDraftProvider></AppStateProvider>;
+  return <AppStateProvider><WorldProvider><SetupDraftProvider>{children}</SetupDraftProvider></WorldProvider></AppStateProvider>;
 }
 const seed = (s: AppState) => window.localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
 const learner = (o: Partial<Parameters<typeof createLearnerProfile>[0]> = {}) =>

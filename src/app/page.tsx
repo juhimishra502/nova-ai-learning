@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PageContainer } from "@/components/ui/PageContainer";
+import { NovaWordmark } from "@/components/layout/NovaWordmark";
+import { WorldExperience } from "@/components/worlds/WorldExperience";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -27,18 +29,20 @@ export default function LandingPage() {
   // Do not render setup decisions before hydration completes.
   if (!hydrated) {
     return (
-      <PageContainer>
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex flex-col items-center justify-center gap-4 py-24 text-ink-muted"
-        >
-          <span aria-hidden="true" className="nova-animate-float text-5xl">
-            🪐
-          </span>
-          <span className="font-display text-lg">Waking up Nova…</span>
-        </div>
-      </PageContainer>
+      <LandingFrame>
+        <PageContainer width="wide">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex flex-col items-center justify-center gap-4 py-24 text-ink-muted"
+          >
+            <span aria-hidden="true" className="nova-animate-float text-5xl">
+              🪐
+            </span>
+            <span className="font-display text-lg">Waking up Nova…</span>
+          </div>
+        </PageContainer>
+      </LandingFrame>
     );
   }
 
@@ -46,49 +50,65 @@ export default function LandingPage() {
   const setupInProgress = draft.role !== null && !draft.createdLearnerId;
 
   return (
-    <PageContainer>
-      {hasProfiles ? (
-        <ProfileSwitcher
-          learners={state.learners}
-          onSelect={(id) => {
-            selectActiveLearner(id);
-            router.push("/home");
-          }}
-          onAddLearner={() => {
-            update({ role: "learner", age: null });
-            router.push("/setup/learner");
-          }}
-          onParentMode={() => router.push("/parent")}
-        />
-      ) : (
-        <EntryChoices
-          setupInProgress={setupInProgress}
-          onResume={() =>
-            router.push(draft.parentId ? "/setup/learner" : "/setup/parent")
-          }
-          onLearner={(age) => {
-            update({ role: "learner", age });
-            if (requiresGuardian(age)) {
-              router.push("/setup/parent");
-            } else {
+    <LandingFrame>
+      <PageContainer width="wide" className="pt-5 sm:pt-8">
+        {hasProfiles ? (
+          <ProfileSwitcher
+            learners={state.learners}
+            onSelect={(id) => {
+              selectActiveLearner(id);
+              router.push("/home");
+            }}
+            onAddLearner={() => {
+              update({ role: "learner", age: null });
               router.push("/setup/learner");
+            }}
+            onParentMode={() => router.push("/parent")}
+          />
+        ) : (
+          <EntryChoices
+            setupInProgress={setupInProgress}
+            onResume={() =>
+              router.push(draft.parentId ? "/setup/learner" : "/setup/parent")
             }
-          }}
-          onParent={() => {
-            update({ role: "parent" });
-            router.push("/setup/parent");
-          }}
-          onDemoFresh={() => {
-            resetDemoData();
-            router.push("/home");
-          }}
-          onDemoShowcase={() => {
-            resetShowcaseData();
-            router.push("/home");
-          }}
-        />
-      )}
-    </PageContainer>
+            onLearner={(age) => {
+              update({ role: "learner", age });
+              if (requiresGuardian(age)) {
+                router.push("/setup/parent");
+              } else {
+                router.push("/setup/learner");
+              }
+            }}
+            onParent={() => {
+              update({ role: "parent" });
+              router.push("/setup/parent");
+            }}
+            onDemoFresh={() => {
+              resetDemoData();
+              router.push("/home");
+            }}
+            onDemoShowcase={() => {
+              resetShowcaseData();
+              router.push("/home");
+            }}
+          />
+        )}
+      </PageContainer>
+    </LandingFrame>
+  );
+}
+
+function LandingFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-dvh">
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-gutter py-4">
+        <NovaWordmark />
+        <p className="hidden text-sm font-bold text-ink-muted sm:block">
+          Build it. Test it. Explain it.
+        </p>
+      </header>
+      {children}
+    </div>
   );
 }
 
@@ -132,80 +152,112 @@ function EntryChoices({
 
   if (mode === "age") {
     return (
-      <section className="mx-auto max-w-md">
-        <Badge tone="cyan" icon="👋">
-          I&apos;m a learner
-        </Badge>
-        <h1 className="mt-5 text-h1 text-ink">How old are you?</h1>
-        <p className="mt-2 text-ink-muted">
-          Your age helps Nova set how things look and read — it never decides
-          how clever you are or how hard your projects get.
-        </p>
+      <section className="grid items-center gap-8 lg:grid-cols-[0.82fr_1.18fr]">
+        <div className="mx-auto w-full max-w-md">
+          <Badge tone="cyan" icon="👋">
+            I&apos;m a learner
+          </Badge>
+          <h1 className="mt-5 text-h1 text-ink">How old are you?</h1>
+          <p className="mt-2 text-ink-muted">
+            Your age helps Nova set how things look and read — it never decides
+            how clever you are or how hard your projects get.
+          </p>
 
-        <div className="mt-6">
-          <TextField
-            label="My age"
-            type="number"
-            inputMode="numeric"
-            min={12}
-            max={18}
-            value={ageInput}
-            onChange={(e) => {
-              setAgeInput(e.target.value);
-              setGuardianAge(null);
-              setError(null);
-            }}
-            error={error ?? undefined}
-            hint="Nova is for ages 12–18."
-            autoFocus
-          />
-        </div>
+          <div className="mt-6">
+            <TextField
+              label="My age"
+              type="number"
+              inputMode="numeric"
+              min={12}
+              max={18}
+              value={ageInput}
+              onChange={(e) => {
+                setAgeInput(e.target.value);
+                setGuardianAge(null);
+                setError(null);
+              }}
+              error={error ?? undefined}
+              hint="Nova is for ages 12–18."
+              autoFocus
+            />
+          </div>
 
-        {guardianAge !== null ? (
-          <Card tone="purple" className="mt-5">
-            <p className="font-display text-lg text-ink">
-              {GUARDIAN_REQUIRED_MESSAGE}
-            </p>
-            <p className="mt-2 text-sm text-ink-muted">
-              For ages 12–17, a grown-up sets up Nova with you. At 18 you can set
-              up on your own.
-            </p>
-            <div className="mt-4">
-              <Button block onClick={() => onLearner(guardianAge)} trailingIcon="→">
-                Continue to parent or guardian setup
+          {guardianAge !== null ? (
+            <Card tone="purple" className="mt-5">
+              <p className="font-display text-lg text-ink">
+                {GUARDIAN_REQUIRED_MESSAGE}
+              </p>
+              <p className="mt-2 text-sm text-ink-muted">
+                For ages 12–17, a grown-up sets up Nova with you. At 18 you can set
+                up on your own.
+              </p>
+              <div className="mt-4">
+                <Button block onClick={() => onLearner(guardianAge)} trailingIcon="→">
+                  Continue to parent or guardian setup
+                </Button>
+              </div>
+            </Card>
+          ) : (
+            <div className="mt-6 flex items-center justify-between">
+              <Button variant="secondary" leadingIcon="←" onClick={() => setMode("choices")}>
+                Back
+              </Button>
+              <Button onClick={submitAge} trailingIcon="→">
+                Continue
               </Button>
             </div>
-          </Card>
-        ) : (
-          <div className="mt-6 flex items-center justify-between">
-            <Button variant="secondary" leadingIcon="←" onClick={() => setMode("choices")}>
-              Back
-            </Button>
-            <Button onClick={submitAge} trailingIcon="→">
-              Continue
-            </Button>
-          </div>
-        )}
+          )}
+        </div>
+        <div className="order-first lg:order-none">
+          <WorldExperience variant="hero" />
+        </div>
       </section>
     );
   }
 
   return (
     <section className="nova-animate-fade-in">
-      <div className="text-center">
-        <Badge tone="cyan" icon="✦">
-          AI &amp; tech learning for ages 12–18
-        </Badge>
-        <h1 className="mt-6 text-display text-ink">
-          Welcome to{" "}
-          <span className="bg-gradient-to-r from-cyan-300 to-purple-300 bg-clip-text text-transparent">
-            Nova
-          </span>
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-ink-muted">
-          Let&apos;s set up your space. Nova learns how you like to create and
-          tunes itself to you — thinking first, AI second.
-        </p>
+      <div className="grid items-center gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12">
+        <div>
+          <Badge tone="cyan" icon="✦">
+            AI &amp; tech learning for ages 12–18
+          </Badge>
+          <h1 className="mt-6 text-display text-ink">
+            Build your own AI.{" "}
+            <span className="bg-gradient-to-r from-cyan-300 to-purple-300 bg-clip-text text-transparent">
+              Learn how it thinks.
+            </span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-ink-muted">
+            Create creatures, games, stories, and smart tools with a 3D crew
+            that reacts to your progress. Your ideas come first; Nova helps you
+            test and improve them.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2" aria-label="How Nova works">
+            {["① Imagine", "② Build", "③ Test", "④ Explain"].map((step) => (
+              <span
+                key={step}
+                className="rounded-pill border border-border bg-surface/70 px-3 py-1.5 text-sm font-bold text-ink"
+              >
+                {step}
+              </span>
+            ))}
+          </div>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button size="lg" onClick={() => setMode("age")} trailingIcon="→">
+              I&apos;m a learner
+            </Button>
+            <Button size="lg" variant="secondary" onClick={onParent} leadingIcon="🛡️">
+              Parent or guardian
+            </Button>
+            <Button size="lg" variant="ghost" onClick={() => setMode("demo")}>
+              Explore a demo
+            </Button>
+          </div>
+        </div>
+        <div className="order-first lg:order-none">
+          <WorldExperience variant="hero" />
+        </div>
       </div>
 
       {setupInProgress ? (
@@ -219,29 +271,8 @@ function EntryChoices({
         </div>
       ) : null}
 
-      <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
-        <EntryCard
-          icon="🧑‍🚀"
-          title="I'm a learner"
-          body="Set up my own Nova space."
-          onClick={() => setMode("age")}
-        />
-        <EntryCard
-          icon="🛡️"
-          title="I'm a parent or guardian"
-          body="Create a space for my learner."
-          onClick={onParent}
-        />
-        <EntryCard
-          icon="🎬"
-          title="Explore a demo"
-          body="Look around with fictional sample profiles."
-          onClick={() => setMode("demo")}
-        />
-      </div>
-
       {mode === "demo" ? (
-        <div className="mx-auto mt-6 max-w-3xl">
+        <div className="mx-auto mt-8 max-w-3xl">
           <Card tone="purple">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-h3 text-ink">Explore a demo</h2>
@@ -273,32 +304,6 @@ function EntryChoices({
         </div>
       ) : null}
     </section>
-  );
-}
-
-function EntryCard({
-  icon,
-  title,
-  body,
-  onClick,
-}: {
-  icon: string;
-  title: string;
-  body: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex min-h-touch flex-col rounded-card bg-surface/80 p-6 text-left ring-1 ring-border shadow-card outline-none transition-[transform,box-shadow] duration-[var(--duration-base)] hover:-translate-y-1 hover:shadow-glow-cyan focus-visible:ring-2 focus-visible:ring-cyan-400"
-    >
-      <span aria-hidden="true" className="text-4xl">
-        {icon}
-      </span>
-      <span className="mt-4 font-display text-h3 text-ink">{title}</span>
-      <span className="mt-1 text-ink-muted">{body}</span>
-    </button>
   );
 }
 

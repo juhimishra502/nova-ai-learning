@@ -12,6 +12,7 @@ import { MissionCard } from "@/components/missions/MissionCard";
 import { ThinkingPowersSummary } from "@/components/missions/ThinkingPowersSummary";
 import { TuneRecommendationsPanel } from "@/components/missions/TuneRecommendationsPanel";
 import { WhatParentModeShows } from "@/components/parent/WhatParentModeShows";
+import { WorldExperience } from "@/components/worlds/WorldExperience";
 import { useAppState } from "@/lib/data/AppStateProvider";
 import { personalize } from "@/lib/data/personalize";
 import { recommendMissions } from "@/lib/content/recommend";
@@ -249,6 +250,10 @@ function Home({
           </div>
         </div>
       </header>
+
+      <div className="mb-6">
+        <WorldExperience variant="home" />
+      </div>
 
       {savedNote ? (
         <div

@@ -19,8 +19,10 @@ import { isValidCurriculumEvidence } from "@/lib/curriculum/evidence";
  *  v5 (Chunk 9): adds optional-but-present `pilotFeedback` array (additive).
  *  v6 (Chunk 13): adds `curriculumEvidence` (append-only) and `learnerGoals`
  *               arrays (additive). All prior data is preserved unchanged.
+ *  v7 (3D worlds): learners gain optional `themeId` (chosen world skin —
+ *               cosmetic only). Purely additive; all prior data preserved.
  */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /** Versioned storage key. The version is in the key AND in the payload. */
 export const STORAGE_KEY = `nova.appstate.v${SCHEMA_VERSION}`;
@@ -28,6 +30,7 @@ export const STORAGE_KEY = `nova.appstate.v${SCHEMA_VERSION}`;
 /** Older keys read (newest first) when the current key is empty, so valid data
  *  from a previous schema is migrated rather than lost. */
 export const PRIOR_STORAGE_KEYS = [
+  "nova.appstate.v6",
   "nova.appstate.v5",
   "nova.appstate.v4",
   "nova.appstate.v3",
@@ -166,6 +169,13 @@ export function migrate(raw: unknown): unknown {
     // prior learner/creation/feedback data is preserved unchanged.
     data = { ...data, schemaVersion: 6 };
     version = 6;
+  }
+  if (version === 6) {
+    // v6 -> v7 adds the optional learner `themeId` (chosen world skin).
+    // Purely additive — no existing field changes; learners without a saved
+    // world simply have no `themeId` and fall back to the default world.
+    data = { ...data, schemaVersion: 7 };
+    version = 7;
   }
   // Always ensure additive arrays are clean — malformed records are dropped
   // safely rather than crashing the app.

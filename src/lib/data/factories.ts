@@ -99,6 +99,8 @@ export interface CreateLearnerInput {
   defaultSupportLevel?: SupportLevel;
   selectedSupportLevels?: Partial<Record<LearningDomain, SupportLevel>>;
   parentId?: string;
+  /** Chosen world skin (cosmetic only). Optional. */
+  themeId?: string;
   id?: string;
   createdAt?: string;
 }
@@ -129,6 +131,7 @@ export function createLearnerProfile(
     defaultSupportLevel: input.defaultSupportLevel ?? "standard",
     selectedSupportLevels: input.selectedSupportLevels ?? {},
     parentId: input.parentId,
+    ...(input.themeId ? { themeId: input.themeId } : {}),
     createdAt: timestamp,
     updatedAt: timestamp,
   };

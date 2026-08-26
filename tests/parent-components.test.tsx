@@ -18,6 +18,7 @@ vi.mock("@/lib/data/pin", () => ({
 }));
 
 import { AppStateProvider } from "@/lib/data/AppStateProvider";
+import { WorldProvider } from "@/components/worlds/WorldProvider";
 import { SetupDraftProvider } from "@/components/setup/SetupDraftProvider";
 import ParentModePage from "@/app/parent/page";
 import HomePage from "@/app/home/page";
@@ -27,7 +28,7 @@ import { PARENT_SESSION_KEY } from "@/lib/parent/session";
 import type { AppState, CreationArtifact, LearnerProfile, ParentProfile } from "@/lib/data/types";
 
 function Providers({ children }: { children: ReactNode }) {
-  return <AppStateProvider><SetupDraftProvider>{children}</SetupDraftProvider></AppStateProvider>;
+  return <AppStateProvider><WorldProvider><SetupDraftProvider>{children}</SetupDraftProvider></WorldProvider></AppStateProvider>;
 }
 const seed = (s: AppState) => window.localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
 const parent: ParentProfile = { id: "p1", displayName: "Parent", learnerIds: ["l1"], pinHash: "H", pinSalt: "S", createdAt: "t", updatedAt: "t" };

@@ -1,4 +1,4 @@
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import { createElement, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type CardTone = "default" | "cyan" | "purple";
@@ -33,10 +33,12 @@ export function Card({
   children,
   ...props
 }: CardProps) {
-  const Component = Tag as ElementType;
-  return (
-    <Component
-      className={cn(
+  // createElement avoids React 19's impossible prop intersection when a JSX
+  // intrinsic tag is selected from a union (div | article | section | li).
+  return createElement(
+    Tag,
+    {
+      className: cn(
         "rounded-card bg-surface/80 shadow-card ring-1 backdrop-blur-sm",
         padded && "p-5 sm:p-6",
         toneRing[tone],
@@ -44,11 +46,10 @@ export function Card({
           "transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hover:-translate-y-1",
         interactive && toneGlow[tone],
         className,
-      )}
-      {...props}
-    >
-      {children}
-    </Component>
+      ),
+      ...props,
+    },
+    children,
   );
 }
 
