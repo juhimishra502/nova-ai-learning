@@ -1,0 +1,29 @@
+# Render Blueprint for Nova — a PROTECTED adult-testing web service.
+#
+# Render web services are public by default (no native auth), so this service is
+# gated by an HTTP Basic Auth operator password (see src/proxy.ts). The gate is
+# active only when SITE_GATE_PASSWORD is set — which you must set in the Render
+# dashboard (marked `sync: false` below so it is never committed).
+#
+# This is NOT a public learner release. Nova is local-only: no cloud accounts,
+# no live AI, no external analytics. Public production remains NO-GO.
+services:
+  - type: web
+    name: nova-ai-learning-preview
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    autoDeploy: false
+    envVars:
+      # Local-only data mode (browser storage); no cloud, no AI keys required.
+      - key: NEXT_PUBLIC_NOVA_DATA_MODE
+        value: local
+      # Basic Auth operator username (change if you like).
+      - key: SITE_GATE_USER
+        value: nova
+      # REQUIRED to keep the service non-public. Set this SECRET in the Render
+      # dashboard (Environment). `sync: false` = not stored in this file / repo.
+      # If it is unset, the site would be UNGATED (public) — so it must be set.
+      - key: SITE_GATE_PASSWORD
+        sync: false
