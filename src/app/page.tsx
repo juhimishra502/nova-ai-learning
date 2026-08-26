@@ -1,69 +1,376 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { TextField } from "@/components/ui/TextField";
+import { useAppState } from "@/lib/data/AppStateProvider";
+import { useSetupDraft } from "@/components/setup/SetupDraftProvider";
+import {
+  GUARDIAN_REQUIRED_MESSAGE,
+  isValidLearnerAge,
+  parseAge,
+  requiresGuardian,
+} from "@/lib/data/age";
+import { bandForAge, BAND_LABELS } from "@/lib/data/bands";
+import { AVATAR_EMOJI, type AvatarId } from "@/lib/data/constants";
+import type { LearnerProfile } from "@/lib/data/types";
+
+export default function LandingPage() {
+  const { state, hydrated, selectActiveLearner, resetDemoData, resetShowcaseData } = useAppState();
+  const { update, draft } = useSetupDraft();
+  const router = useRouter();
+
+  // Do not render setup decisions before hydration completes.
+  if (!hydrated) {
+    return (
+      <PageContainer>
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex flex-col items-center justify-center gap-4 py-24 text-ink-muted"
+        >
+          <span aria-hidden="true" className="nova-animate-float text-5xl">
+            🪐
+          </span>
+          <span className="font-display text-lg">Waking up Nova…</span>
+        </div>
+      </PageContainer>
+    );
+  }
+
+  const hasProfiles = state.learners.length > 0;
+  const setupInProgress = draft.role !== null && !draft.createdLearnerId;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <PageContainer>
+      {hasProfiles ? (
+        <ProfileSwitcher
+          learners={state.learners}
+          onSelect={(id) => {
+            selectActiveLearner(id);
+            router.push("/home");
+          }}
+          onAddLearner={() => {
+            update({ role: "learner", age: null });
+            router.push("/setup/learner");
+          }}
+          onParentMode={() => router.push("/parent")}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+      ) : (
+        <EntryChoices
+          setupInProgress={setupInProgress}
+          onResume={() =>
+            router.push(draft.parentId ? "/setup/learner" : "/setup/parent")
+          }
+          onLearner={(age) => {
+            update({ role: "learner", age });
+            if (requiresGuardian(age)) {
+              router.push("/setup/parent");
+            } else {
+              router.push("/setup/learner");
+            }
+          }}
+          onParent={() => {
+            update({ role: "parent" });
+            router.push("/setup/parent");
+          }}
+          onDemoFresh={() => {
+            resetDemoData();
+            router.push("/home");
+          }}
+          onDemoShowcase={() => {
+            resetShowcaseData();
+            router.push("/home");
+          }}
+        />
+      )}
+    </PageContainer>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function EntryChoices({
+  setupInProgress,
+  onResume,
+  onLearner,
+  onParent,
+  onDemoFresh,
+  onDemoShowcase,
+}: {
+  setupInProgress: boolean;
+  onResume: () => void;
+  onLearner: (age: number) => void;
+  onParent: () => void;
+  onDemoFresh: () => void;
+  onDemoShowcase: () => void;
+}) {
+  const [mode, setMode] = useState<"choices" | "age" | "demo">("choices");
+  const [ageInput, setAgeInput] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [guardianAge, setGuardianAge] = useState<number | null>(null);
+
+  function submitAge() {
+    const age = parseAge(ageInput);
+    if (age === null || !isValidLearnerAge(age)) {
+      setError("Nova is for learners aged 12 to 18. Please enter an age in that range.");
+      setGuardianAge(null);
+      return;
+    }
+    setError(null);
+    if (requiresGuardian(age)) {
+      // Show the friendly guardian requirement before routing.
+      setGuardianAge(age);
+      return;
+    }
+    onLearner(age);
+  }
+
+  if (mode === "age") {
+    return (
+      <section className="mx-auto max-w-md">
+        <Badge tone="cyan" icon="👋">
+          I&apos;m a learner
+        </Badge>
+        <h1 className="mt-5 text-h1 text-ink">How old are you?</h1>
+        <p className="mt-2 text-ink-muted">
+          Your age helps Nova set how things look and read — it never decides
+          how clever you are or how hard your projects get.
+        </p>
+
+        <div className="mt-6">
+          <TextField
+            label="My age"
+            type="number"
+            inputMode="numeric"
+            min={12}
+            max={18}
+            value={ageInput}
+            onChange={(e) => {
+              setAgeInput(e.target.value);
+              setGuardianAge(null);
+              setError(null);
+            }}
+            error={error ?? undefined}
+            hint="Nova is for ages 12–18."
+            autoFocus
+          />
+        </div>
+
+        {guardianAge !== null ? (
+          <Card tone="purple" className="mt-5">
+            <p className="font-display text-lg text-ink">
+              {GUARDIAN_REQUIRED_MESSAGE}
+            </p>
+            <p className="mt-2 text-sm text-ink-muted">
+              For ages 12–17, a grown-up sets up Nova with you. At 18 you can set
+              up on your own.
+            </p>
+            <div className="mt-4">
+              <Button block onClick={() => onLearner(guardianAge)} trailingIcon="→">
+                Continue to parent or guardian setup
+              </Button>
+            </div>
+          </Card>
+        ) : (
+          <div className="mt-6 flex items-center justify-between">
+            <Button variant="secondary" leadingIcon="←" onClick={() => setMode("choices")}>
+              Back
+            </Button>
+            <Button onClick={submitAge} trailingIcon="→">
+              Continue
+            </Button>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section className="nova-animate-fade-in">
+      <div className="text-center">
+        <Badge tone="cyan" icon="✦">
+          AI &amp; tech learning for ages 12–18
+        </Badge>
+        <h1 className="mt-6 text-display text-ink">
+          Welcome to{" "}
+          <span className="bg-gradient-to-r from-cyan-300 to-purple-300 bg-clip-text text-transparent">
+            Nova
+          </span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg text-ink-muted">
+          Let&apos;s set up your space. Nova learns how you like to create and
+          tunes itself to you — thinking first, AI second.
+        </p>
+      </div>
+
+      {setupInProgress ? (
+        <div className="mx-auto mt-6 max-w-xl">
+          <Card tone="cyan" className="flex items-center justify-between gap-4">
+            <span className="text-ink">You have a setup in progress.</span>
+            <Button size="sm" onClick={onResume} trailingIcon="→">
+              Resume setup
+            </Button>
+          </Card>
+        </div>
+      ) : null}
+
+      <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
+        <EntryCard
+          icon="🧑‍🚀"
+          title="I'm a learner"
+          body="Set up my own Nova space."
+          onClick={() => setMode("age")}
+        />
+        <EntryCard
+          icon="🛡️"
+          title="I'm a parent or guardian"
+          body="Create a space for my learner."
+          onClick={onParent}
+        />
+        <EntryCard
+          icon="🎬"
+          title="Explore a demo"
+          body="Look around with fictional sample profiles."
+          onClick={() => setMode("demo")}
+        />
+      </div>
+
+      {mode === "demo" ? (
+        <div className="mx-auto mt-6 max-w-3xl">
+          <Card tone="purple">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-h3 text-ink">Explore a demo</h2>
+              <Badge tone="neutral">Fictional data</Badge>
+            </div>
+            <p className="mt-2 text-ink-muted">
+              Everything in the demo is fictional. It replaces the current local
+              data. Pick a starting point:
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={onDemoFresh}
+                className="rounded-card bg-surface/80 p-5 text-left ring-1 ring-border outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                <span className="font-display text-h3 text-ink">🚀 Start a fresh mission</span>
+                <span className="mt-1 block text-sm text-ink-muted">A fictional learner with a recommended mission to play.</span>
+              </button>
+              <button
+                type="button"
+                onClick={onDemoShowcase}
+                className="rounded-card bg-surface/80 p-5 text-left ring-1 ring-border outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                <span className="font-display text-h3 text-ink">🏆 View a completed showcase</span>
+                <span className="mt-1 block text-sm text-ink-muted">Completed Frostclaw + Prompt Quest, evidence, streak, and Parent Mode data.</span>
+              </button>
+            </div>
+          </Card>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function EntryCard({
+  icon,
+  title,
+  body,
+  onClick,
+}: {
+  icon: string;
+  title: string;
+  body: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex min-h-touch flex-col rounded-card bg-surface/80 p-6 text-left ring-1 ring-border shadow-card outline-none transition-[transform,box-shadow] duration-[var(--duration-base)] hover:-translate-y-1 hover:shadow-glow-cyan focus-visible:ring-2 focus-visible:ring-cyan-400"
+    >
+      <span aria-hidden="true" className="text-4xl">
+        {icon}
+      </span>
+      <span className="mt-4 font-display text-h3 text-ink">{title}</span>
+      <span className="mt-1 text-ink-muted">{body}</span>
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function ProfileSwitcher({
+  learners,
+  onSelect,
+  onAddLearner,
+  onParentMode,
+}: {
+  learners: LearnerProfile[];
+  onSelect: (id: string) => void;
+  onAddLearner: () => void;
+  onParentMode: () => void;
+}) {
+  return (
+    <section className="nova-animate-fade-in">
+      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-cyan-300">
+            Who&apos;s learning?
           </p>
+          <h1 className="mt-1 text-h1 text-ink">Choose a profile</h1>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <Button variant="secondary" onClick={onParentMode} leadingIcon="🛡️">
+          Parent Mode
+        </Button>
+      </header>
+
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {learners.map((l) => {
+          const band = bandForAge(l.age);
+          return (
+            <li key={l.id}>
+              <button
+                type="button"
+                onClick={() => onSelect(l.id)}
+                className="flex w-full min-h-touch items-center gap-4 rounded-card bg-surface/80 p-5 text-left ring-1 ring-border shadow-card outline-none transition-[transform,box-shadow] duration-[var(--duration-base)] hover:-translate-y-1 hover:shadow-glow-cyan focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid h-14 w-14 shrink-0 place-items-center rounded-pill bg-gradient-to-br from-cyan-400/30 to-purple-500/30 text-3xl ring-1 ring-border"
+                >
+                  {AVATAR_EMOJI[l.avatarId as AvatarId] ?? "✨"}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-display text-h3 text-ink">
+                    {l.displayName}
+                  </span>
+                  <span className="mt-1 flex items-center gap-2 text-sm text-ink-muted">
+                    <Badge tone="cyan">{BAND_LABELS[band]}</Badge>
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+
+        <li>
+          <button
+            type="button"
+            onClick={onAddLearner}
+            className="flex h-full w-full min-h-touch items-center justify-center gap-2 rounded-card border-2 border-dashed border-border p-5 font-display font-semibold text-ink-muted outline-none transition-colors hover:border-cyan-400/60 hover:text-ink focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <span aria-hidden="true" className="text-2xl">
+              ＋
+            </span>
+            Add another learner
+          </button>
+        </li>
+      </ul>
+    </section>
   );
 }

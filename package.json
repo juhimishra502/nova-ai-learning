@@ -6,7 +6,25 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "sites:dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext dev",
+    "sites:build": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext build",
+    "sites:start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
+    "lint": "eslint --max-warnings=0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:install": "playwright install chromium",
+    "content:validate": "vitest run tests/content-validate.test.ts",
+    "security:check": "node scripts/security-check.mjs",
+    "test:security": "vitest run tests/security.test.ts",
+    "eval:all:offline": "vitest run tests/eval-offline.test.ts",
+    "performance:check": "node scripts/performance-check.mjs",
+    "performance:baseline": "node scripts/performance-check.mjs --update",
+    "env:validate": "node scripts/env-validate.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "release:manifest": "node scripts/release-manifest.mjs"
   },
   "dependencies": {
     "next": "16.3.2",
@@ -14,13 +32,30 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@cloudflare/vite-plugin": "^1.37.1",
+    "@openai/sites-vite-plugin": "^0.1.0",
+    "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.6",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.0.2",
+    "@vitejs/plugin-rsc": "^0.5.26",
+    "@vitest/coverage-v8": "^4.1.11",
     "eslint": "^9",
     "eslint-config-next": "16.3.2",
+    "jsdom": "^25.0.1",
+    "react-server-dom-webpack": "^19.2.8",
     "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vinext": "^1.0.0-beta.2",
+    "vite": "^8.0.13",
+    "vitest": "^4.1.11",
+    "wrangler": "^4.92.0"
+  },
+  "type": "module"
 }

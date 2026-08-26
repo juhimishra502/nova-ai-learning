@@ -12,6 +12,15 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
+/playwright/.cache
+
+# raw pilot evidence — never commit pseudonymized or raw pilot exports
+/pilot-input
+
+# generated release output (manifests, results)
+/release-output
 
 # next.js
 /.next/
@@ -19,6 +28,8 @@
 
 # production
 /build
+/dist
+/.wrangler
 
 # misc
 .DS_Store
@@ -32,6 +43,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
