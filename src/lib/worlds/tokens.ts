@@ -13,6 +13,11 @@ import type { World } from "./types";
 export function worldCssVars(world: World): CSSProperties {
   const c = world.colors;
   return {
+    // Scene palette also drives the full-page atmosphere behind the app shell.
+    "--world-sky-top": world.scene.sky[0],
+    "--world-sky-bottom": world.scene.sky[1],
+    "--world-particles": world.scene.particles,
+    "--world-rim": world.scene.rimLight,
     // Background ramp (body reads --color-space-950)
     "--color-space-950": c.bg,
     "--color-space-900": c.bgRaised,

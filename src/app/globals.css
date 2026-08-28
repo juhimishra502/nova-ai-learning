@@ -132,6 +132,10 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --world-sky-top: #0c1140;
+    --world-sky-bottom: #05061a;
+    --world-particles: #8cf6ff;
+    --world-rim: #a855f7;
   }
 
   html {
@@ -144,24 +148,21 @@
     font-family: var(--font-body);
     color: var(--color-ink);
     background-color: var(--color-space-950);
-    /* Layered nebula glows over deep space — pure CSS, no images */
+    /* The active world supplies all four atmosphere colours. */
     background-image:
       radial-gradient(
         60rem 60rem at 78% -10%,
-        rgba(168, 85, 247, 0.22),
+        color-mix(in srgb, var(--world-rim) 22%, transparent),
         transparent 60%
       ),
       radial-gradient(
         55rem 55rem at 8% 8%,
-        rgba(34, 211, 238, 0.18),
+        color-mix(in srgb, var(--world-particles) 18%, transparent),
         transparent 55%
       ),
-      radial-gradient(
-        40rem 40rem at 50% 115%,
-        rgba(139, 92, 246, 0.18),
-        transparent 60%
-      );
+      linear-gradient(165deg, var(--world-sky-top), var(--world-sky-bottom) 72%);
     background-attachment: fixed;
+    transition: background-color 350ms var(--ease-out), color 220ms var(--ease-out);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
@@ -194,12 +195,75 @@
     background-image:
       radial-gradient(1.5px 1.5px at 20% 30%, rgba(255, 255, 255, 0.8), transparent),
       radial-gradient(1.5px 1.5px at 70% 20%, rgba(255, 255, 255, 0.6), transparent),
-      radial-gradient(1px 1px at 40% 70%, rgba(140, 246, 255, 0.7), transparent),
-      radial-gradient(1.5px 1.5px at 85% 60%, rgba(196, 165, 255, 0.7), transparent),
+      radial-gradient(1px 1px at 40% 70%, color-mix(in srgb, var(--world-particles) 72%, transparent), transparent),
+      radial-gradient(1.5px 1.5px at 85% 60%, color-mix(in srgb, var(--world-rim) 72%, transparent), transparent),
       radial-gradient(1px 1px at 15% 85%, rgba(255, 255, 255, 0.6), transparent),
       radial-gradient(1px 1px at 55% 45%, rgba(255, 255, 255, 0.5), transparent);
     background-repeat: repeat;
     background-size: 340px 340px;
+  }
+
+  .nova-world-backdrop {
+    background:
+      radial-gradient(55rem 40rem at 82% 4%, color-mix(in srgb, var(--world-rim) 19%, transparent), transparent 68%),
+      radial-gradient(46rem 38rem at 5% 42%, color-mix(in srgb, var(--world-particles) 14%, transparent), transparent 72%),
+      linear-gradient(160deg, color-mix(in srgb, var(--world-sky-top) 88%, transparent), var(--world-sky-bottom));
+    transition: background 380ms var(--ease-out);
+  }
+
+  .nova-world-motif {
+    opacity: 0.19;
+    transition: background 380ms var(--ease-out), opacity 220ms var(--ease-out);
+  }
+
+  html[data-world="cosmic-crew"] .nova-world-motif {
+    background:
+      radial-gradient(ellipse 24rem 8rem at 82% 28%, transparent 48%, var(--world-particles) 49% 50%, transparent 51%),
+      radial-gradient(circle at 17% 76%, var(--world-rim) 0 3px, transparent 4px);
+  }
+
+  html[data-world="invention-station"] .nova-world-motif {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--world-particles) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--world-particles) 45%, transparent) 1px, transparent 1px);
+    background-size: 52px 52px;
+  }
+
+  html[data-world="starfall-kingdom"] .nova-world-motif {
+    background:
+      linear-gradient(125deg, transparent 18%, var(--world-rim) 18.4% 18.8%, transparent 19.2%),
+      linear-gradient(55deg, transparent 72%, var(--world-particles) 72.4% 72.8%, transparent 73.2%);
+  }
+
+  html[data-world="mischief-mansion"] .nova-world-motif {
+    background-image:
+      radial-gradient(circle at 24px 24px, transparent 0 16px, var(--world-rim) 17px 18px, transparent 19px),
+      radial-gradient(circle at 72px 72px, transparent 0 9px, var(--world-particles) 10px 11px, transparent 12px);
+    background-size: 96px 96px;
+  }
+
+  html[data-world="turbo-makers"] .nova-world-motif {
+    background: repeating-linear-gradient(112deg, transparent 0 46px, var(--world-particles) 47px 49px, transparent 50px 94px);
+  }
+
+  html[data-world="future-guardians"] .nova-world-motif {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--world-rim) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--world-rim) 45%, transparent) 1px, transparent 1px),
+      radial-gradient(circle at 50% 50%, transparent 0 25%, var(--world-particles) 25.5% 26%, transparent 26.5%);
+    background-size: 64px 64px, 64px 64px, 360px 360px;
+  }
+
+  html[data-world="wildworld-rescue"] .nova-world-motif {
+    background:
+      radial-gradient(ellipse 8px 20px at 18% 25%, var(--world-particles) 0 45%, transparent 49%),
+      radial-gradient(ellipse 10px 24px at 76% 68%, var(--world-rim) 0 45%, transparent 49%);
+    background-size: 150px 150px, 190px 190px;
+  }
+
+  html[data-world="panelverse"] .nova-world-motif {
+    background-image: radial-gradient(circle, var(--world-particles) 1.5px, transparent 1.8px);
+    background-size: 17px 17px;
   }
 
   .nova-animate-twinkle {

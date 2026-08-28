@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({
 
 import { AppStateProvider } from "@/lib/data/AppStateProvider";
 import { SetupDraftProvider } from "@/components/setup/SetupDraftProvider";
+import { WorldProvider } from "@/components/worlds/WorldProvider";
 import { SetupContainer } from "@/components/setup/SetupContainer";
 import LearnerSetupPage from "@/app/setup/learner/page";
 import CalibrationPage from "@/app/setup/calibration/page";
@@ -29,7 +30,9 @@ function seedDraft(mutate: (d: ReturnType<typeof initialSetupDraft>) => void) {
 function Providers({ children }: { children: ReactNode }) {
   return (
     <AppStateProvider>
-      <SetupDraftProvider>{children}</SetupDraftProvider>
+      <WorldProvider>
+        <SetupDraftProvider>{children}</SetupDraftProvider>
+      </WorldProvider>
     </AppStateProvider>
   );
 }
@@ -120,8 +123,6 @@ describe("completed flow", () => {
       d.learner.schoolClass = "Y12";
       d.learner.projectFormats = ["games"];
       d.calibration.problem = "Lost items";
-      d.calibration.helperIdea = "A finder map";
-      d.calibration.decision = "Maps are clearer";
     });
     const user = userEvent.setup();
     render(
@@ -129,20 +130,10 @@ describe("completed flow", () => {
         <CalibrationPage />
       </Providers>,
     );
-    await screen.findByText(/Pick a problem to solve/i);
-
-    // Advance through the 8 calibration steps to the preview.
-    for (let i = 0; i < 8; i++) {
-      const btn = screen.getByRole("button", {
-        name: /Continue|See my Nova setup/,
-      });
-      await user.click(btn);
-    }
-
-    const start = await screen.findByRole("button", {
-      name: /Start exploring Nova/i,
-    });
-    await user.click(start);
+    await screen.findByText(/What should we build first/i);
+    await user.click(screen.getByRole("button", { name: /Change world/i }));
+    await user.click(screen.getByRole("button", { name: /Starfall Kingdom/i }));
+    await user.click(screen.getByRole("button", { name: /Enter Nova/i }));
 
     expect(push).toHaveBeenCalledWith("/home");
     await waitFor(() => {
@@ -150,6 +141,7 @@ describe("completed flow", () => {
       expect(raw).toBeTruthy();
       const parsed = JSON.parse(raw as string);
       expect(parsed.learners.length).toBe(1);
+      expect(parsed.learners[0].themeId).toBe("starfall-kingdom");
     });
   });
 });

@@ -6,6 +6,11 @@ const isDev = process.env.NODE_ENV !== "production";
 const nextConfig: NextConfig = {
   // Do not advertise the framework.
   poweredByHeader: false,
+  // Emit a self-contained `.next/standalone` server (minimal server.js + only
+  // the traced node_modules) so the Docker image stays small and needs no
+  // `npm install` at runtime. Vercel ignores this setting and uses its own
+  // build pipeline, so it is safe for both the container and Vercel paths.
+  output: "standalone",
   async headers() {
     // Apply the security headers + CSP to every route. Local-only app: the CSP
     // permits no external script/style/img/font/connect origins (no OpenAI,

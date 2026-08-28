@@ -24,6 +24,8 @@ export interface SetupContainerProps {
   continueDisabled?: boolean;
   /** Slot above the footer, e.g. an ErrorSummary. */
   banner?: ReactNode;
+  /** Optional visual panel for the final setup screen. */
+  aside?: ReactNode;
 }
 
 export function SetupContainer({
@@ -39,13 +41,19 @@ export function SetupContainer({
   continueLabel = "Continue",
   continueDisabled = false,
   banner,
+  aside,
 }: SetupContainerProps) {
   const router = useRouter();
   const { reset } = useSetupDraft();
   const [confirmStartOver, setConfirmStartOver] = useState(false);
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-gutter py-8">
+    <div
+      className={
+        "mx-auto flex min-h-dvh w-full flex-col px-gutter py-6 sm:py-8 " +
+        (aside ? "max-w-7xl" : "max-w-2xl")
+      }
+    >
       <header className="mb-6 flex items-center justify-between gap-3">
         <NovaWordmark className="text-xl" />
         <div className="flex items-center gap-1">
@@ -78,44 +86,59 @@ export function SetupContainer({
         </div>
       ) : null}
 
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        <div className="mb-6">
-          {eyebrow ? (
-            <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-cyan-300">
-              {eyebrow}
-            </p>
-          ) : null}
-          <h1 className="text-h1 text-ink">{title}</h1>
-          {subtitle ? (
-            <p className="mt-2 text-lg text-ink-muted">{subtitle}</p>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={
+          "flex-1 outline-none " +
+          (aside
+            ? "grid content-start items-start gap-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(30rem,1.22fr)] lg:gap-12"
+            : "")
+        }
+      >
+        <div className="min-w-0">
+          <div className="mb-6">
+            {eyebrow ? (
+              <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-cyan-300">
+                {eyebrow}
+              </p>
+            ) : null}
+            <h1 className="text-h1 text-ink">{title}</h1>
+            {subtitle ? (
+              <p className="mt-2 text-lg text-ink-muted">{subtitle}</p>
+            ) : null}
+          </div>
+
+          {children}
+
+          {banner ? <div className="mt-6">{banner}</div> : null}
+
+          {onBack || onContinue ? (
+            <footer className="mt-8 flex items-center justify-between gap-3">
+              {onBack ? (
+                <Button variant="secondary" onClick={onBack} leadingIcon="←">
+                  {backLabel}
+                </Button>
+              ) : (
+                <span />
+              )}
+              {onContinue ? (
+                <Button
+                  onClick={onContinue}
+                  disabled={continueDisabled}
+                  trailingIcon="→"
+                >
+                  {continueLabel}
+                </Button>
+              ) : null}
+            </footer>
           ) : null}
         </div>
 
-        {children}
+        {aside ? (
+          <aside className="min-w-0 lg:sticky lg:top-8">{aside}</aside>
+        ) : null}
       </main>
-
-      {banner ? <div className="mt-6">{banner}</div> : null}
-
-      {onBack || onContinue ? (
-        <footer className="mt-8 flex items-center justify-between gap-3">
-          {onBack ? (
-            <Button variant="secondary" onClick={onBack} leadingIcon="←">
-              {backLabel}
-            </Button>
-          ) : (
-            <span />
-          )}
-          {onContinue ? (
-            <Button
-              onClick={onContinue}
-              disabled={continueDisabled}
-              trailingIcon="→"
-            >
-              {continueLabel}
-            </Button>
-          ) : null}
-        </footer>
-      ) : null}
 
       <Modal
         open={confirmStartOver}

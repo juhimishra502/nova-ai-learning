@@ -9,7 +9,7 @@ import { NovaWordmark } from "./NovaWordmark";
 import { SaveStatus } from "./SaveStatus";
 
 /**
- * The application shell: a decorative starfield background, the desktop
+ * The application shell: a world-synced animated background, the desktop
  * sidebar, the mobile top bar + bottom tab bar, and the main content area.
  *
  * Full-bleed flows (e.g. /setup) opt out of the chrome and render children
@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (bare) {
     return (
       <div className="relative min-h-dvh">
-        <Starfield />
+        <WorldBackdrop />
         <div className="relative z-10">{children}</div>
         <SaveStatus />
       </div>
@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative min-h-dvh">
-      <Starfield />
+      <WorldBackdrop />
 
       <div className="relative z-10 flex min-h-dvh">
         <DesktopNav />
@@ -67,5 +67,22 @@ function Starfield() {
       aria-hidden="true"
       className="nova-starfield nova-animate-twinkle pointer-events-none fixed inset-0 z-0 opacity-70"
     />
+  );
+}
+
+/** Layered behind every route. CSS keys the motif off the active data-world. */
+function WorldBackdrop() {
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="nova-world-backdrop pointer-events-none fixed inset-0 z-0"
+      />
+      <div
+        aria-hidden="true"
+        className="nova-world-motif pointer-events-none fixed inset-0 z-0"
+      />
+      <Starfield />
+    </>
   );
 }
