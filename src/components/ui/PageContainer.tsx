@@ -51,7 +51,7 @@ export function PageHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-h1 text-ink">{title}</h1>
+        <h1 className="nova-editorial-heading text-h1 text-ink">{title}</h1>
         {subtitle ? (
           <p className="mt-2 max-w-2xl text-lg text-ink-muted">{subtitle}</p>
         ) : null}

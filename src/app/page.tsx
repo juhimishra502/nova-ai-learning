@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { NovaWordmark } from "@/components/layout/NovaWordmark";
 import { WorldExperience } from "@/components/worlds/WorldExperience";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { useAppState } from "@/lib/data/AppStateProvider";
 import { useSetupDraft } from "@/components/setup/SetupDraftProvider";
@@ -20,6 +21,10 @@ import {
 import { bandForAge, BAND_LABELS } from "@/lib/data/bands";
 import { AVATAR_EMOJI, type AvatarId } from "@/lib/data/constants";
 import type { LearnerProfile } from "@/lib/data/types";
+import {
+  ImmersionToggle,
+  WorldSwitcher,
+} from "@/components/worlds/CinematicControls";
 
 export default function LandingPage() {
   const { state, hydrated, selectActiveLearner, resetDemoData, resetShowcaseData } = useAppState();
@@ -101,13 +106,23 @@ export default function LandingPage() {
 function LandingFrame({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-gutter py-4">
-        <NovaWordmark />
-        <p className="hidden text-sm font-bold text-ink-muted sm:block">
-          Build it. Test it. Explain it.
-        </p>
+      <header className="nova-topbar sticky top-0 z-40 border-b border-border/55 bg-space-900/74 backdrop-blur-2xl">
+        <div className="mx-auto flex min-h-[4.75rem] w-full max-w-7xl items-center justify-between gap-5 px-gutter">
+          <NovaWordmark href="/" className="rounded-field" />
+          <nav aria-label="Introduction" className="hidden items-center gap-6 lg:flex">
+            <Link href="/learn/map" className="font-display text-sm font-semibold text-ink-muted hover:text-ink">Learn</Link>
+            <Link href="/labs" className="font-display text-sm font-semibold text-ink-muted hover:text-ink">AI Labs</Link>
+            <Link href="/create" className="font-display text-sm font-semibold text-ink-muted hover:text-ink">Build</Link>
+            <Link href="/safety" className="font-display text-sm font-semibold text-ink-muted hover:text-ink">Safety</Link>
+          </nav>
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:block"><WorldSwitcher /></div>
+            <ImmersionToggle compact />
+            <ButtonLink href="#main-content" size="sm" trailingIcon="→">Start learning</ButtonLink>
+          </div>
+        </div>
       </header>
-      {children}
+      <main id="main-content" tabIndex={-1}>{children}</main>
     </div>
   );
 }
@@ -208,7 +223,7 @@ function EntryChoices({
             </div>
           )}
         </div>
-        <div className="order-first lg:order-none">
+        <div>
           <WorldExperience variant="hero" />
         </div>
       </section>
@@ -222,7 +237,7 @@ function EntryChoices({
           <Badge tone="cyan" icon="✦">
             AI &amp; tech learning for ages 12–18
           </Badge>
-          <h1 className="mt-6 text-display text-ink">
+          <h1 className="nova-editorial-heading mt-6 text-display text-ink">
             Build your own AI.{" "}
             <span className="bg-gradient-to-r from-cyan-300 to-purple-300 bg-clip-text text-transparent">
               Learn how it thinks.
@@ -255,7 +270,7 @@ function EntryChoices({
             </Button>
           </div>
         </div>
-        <div className="order-first lg:order-none">
+        <div>
           <WorldExperience variant="hero" />
         </div>
       </div>

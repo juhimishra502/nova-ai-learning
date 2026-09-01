@@ -12,6 +12,7 @@ import { requiresGuardian } from "@/lib/data/age";
 import { clampAge } from "@/lib/data/bands";
 import { createLearnerProfile } from "@/lib/data/factories";
 import { buildLearnerInputFromDraft } from "@/lib/data/setupDraft";
+import { WORLD_BUILDER_SEED_KEY } from "@/lib/world-builder/model";
 
 /**
  * The old calibration asked learners to complete eight writing-heavy screens
@@ -74,8 +75,13 @@ export default function CalibrationPage() {
     }
 
     selectActiveLearner(learnerId);
+    try {
+      window.localStorage.setItem(WORLD_BUILDER_SEED_KEY, problem);
+    } catch {
+      // The builder can still start with an empty prompt if storage is blocked.
+    }
     clear();
-    router.push("/home");
+    router.push("/create/world-builder");
   }
 
   return (
@@ -86,7 +92,7 @@ export default function CalibrationPage() {
       aside={<WorldExperience variant="hero" />}
       onBack={() => router.push("/setup/learner")}
       onContinue={enterNova}
-      continueLabel={finishing ? "Opening Nova…" : "Enter Nova"}
+      continueLabel={finishing ? "Opening builder…" : "Start building"}
       continueDisabled={finishing}
       banner={<ErrorSummary ref={errorRef} errors={errors} />}
     >

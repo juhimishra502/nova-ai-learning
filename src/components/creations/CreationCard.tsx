@@ -6,17 +6,19 @@ import { finalPosterResult } from "@/lib/mission/prompt-quest/artifact";
 import { getMission } from "@/lib/content/missions";
 import type { CreationArtifact, ThinkingPower } from "@/lib/data/types";
 
-export type CreationType = "creature" | "poster" | "creation";
+export type CreationType = "creature" | "poster" | "classifier" | "creation";
 
 export function creationType(a: CreationArtifact): CreationType {
   if (a.frostclaw) return "creature";
   if (a.promptQuest) return "poster";
+  if (a.classifier) return "classifier";
   return "creation";
 }
 
 const TYPE_LABEL: Record<CreationType, string> = {
   creature: "Creature",
   poster: "Poster",
+  classifier: "AI model",
   creation: "Creation",
 };
 
@@ -36,7 +38,9 @@ export function CreationCard({
 }) {
   const type = creationType(artifact);
   const mission = getMission(artifact.missionId);
-  const missionName = mission?.variants.studio.displayTitle ?? artifact.missionId;
+  const missionName = artifact.classifier
+    ? "AI Classifier Studio"
+    : (mission?.variants.studio.displayTitle ?? artifact.missionId);
   // One concise "You …" authorship statement from the learner's own change.
   const authorship = `You created and changed this yourself — ${artifact.learnerChanges}`;
 
@@ -47,6 +51,21 @@ export function CreationCard({
           <FrostclawPreview creature={artifact.frostclaw.creature} showLabel={false} />
         ) : artifact.promptQuest ? (
           <MoonlightPosterPreview result={finalPosterResult(artifact.promptQuest)} />
+        ) : artifact.classifier ? (
+          <div className="grid h-32 grid-cols-2 gap-3" aria-label="Classifier labels">
+            {artifact.classifier.labels.map((label) => (
+              <div
+                key={label.id}
+                className="grid place-items-center rounded-field text-center ring-1 ring-white/15"
+                style={{ backgroundColor: `${label.color}22` }}
+              >
+                <span>
+                  <span className="block text-3xl" aria-hidden>{label.icon}</span>
+                  <span className="mt-1 block text-sm font-semibold text-ink">{label.name}</span>
+                </span>
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="grid h-32 place-items-center text-5xl" aria-hidden="true">🎨</div>
         )}

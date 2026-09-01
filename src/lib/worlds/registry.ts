@@ -15,6 +15,7 @@ export const WORLDS: Record<WorldId, World> = {
   "cosmic-crew": {
     id: "cosmic-crew",
     name: "Cosmic Crew",
+    cinematicImage: "/worlds/cosmic-crew-cinematic.png",
     tagline: "Explore ideas among the stars",
     emoji: "🪐",
     cast: [
@@ -58,6 +59,7 @@ export const WORLDS: Record<WorldId, World> = {
   "invention-station": {
     id: "invention-station",
     name: "Invention Station",
+    cinematicImage: "/worlds/invention-station-cinematic.png",
     tagline: "Tinker, build, and test your ideas",
     emoji: "🛠️",
     cast: [
@@ -101,6 +103,7 @@ export const WORLDS: Record<WorldId, World> = {
   "starfall-kingdom": {
     id: "starfall-kingdom",
     name: "Starfall Kingdom",
+    cinematicImage: "/worlds/starfall-kingdom-cinematic.png",
     tagline: "Quests, castles, and clever magic",
     emoji: "🏰",
     cast: [
@@ -143,6 +146,7 @@ export const WORLDS: Record<WorldId, World> = {
   "mischief-mansion": {
     id: "mischief-mansion",
     name: "Mischief Mansion",
+    cinematicImage: "/worlds/mischief-mansion-cinematic.png",
     tagline: "Playful puzzles with a spooky wink",
     emoji: "🎃",
     cast: [
@@ -185,6 +189,7 @@ export const WORLDS: Record<WorldId, World> = {
   "turbo-makers": {
     id: "turbo-makers",
     name: "Turbo Makers",
+    cinematicImage: "/worlds/turbo-makers-cinematic.png",
     tagline: "Fast builds in the maker garage",
     emoji: "🏎️",
     cast: [
@@ -228,6 +233,7 @@ export const WORLDS: Record<WorldId, World> = {
   "future-guardians": {
     id: "future-guardians",
     name: "Future Guardians",
+    cinematicImage: "/worlds/future-guardians-cinematic.png",
     tagline: "Protect tomorrow with smart tech",
     emoji: "🛡️",
     cast: [
@@ -271,6 +277,7 @@ export const WORLDS: Record<WorldId, World> = {
   "wildworld-rescue": {
     id: "wildworld-rescue",
     name: "Wildworld Rescue",
+    cinematicImage: "/worlds/wildworld-rescue-cinematic.png",
     tagline: "Save habitats with bright ideas",
     emoji: "🌿",
     cast: [
@@ -314,6 +321,7 @@ export const WORLDS: Record<WorldId, World> = {
   panelverse: {
     id: "panelverse",
     name: "Panelverse",
+    cinematicImage: "/worlds/panelverse-cinematic.png",
     tagline: "Tell big stories, panel by panel",
     emoji: "💥",
     cast: [

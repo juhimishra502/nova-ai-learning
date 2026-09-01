@@ -39,11 +39,11 @@ export function Card({
     Tag,
     {
       className: cn(
-        "rounded-card bg-surface/80 shadow-card ring-1 backdrop-blur-sm",
+        "nova-3d-surface rounded-card bg-surface/72 shadow-card ring-1 backdrop-blur-xl",
         padded && "p-5 sm:p-6",
         toneRing[tone],
         interactive &&
-          "transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hover:-translate-y-1",
+          "transition-[transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hover:[transform:translateY(-4px)_translateZ(18px)_rotateX(0.8deg)]",
         interactive && toneGlow[tone],
         className,
       ),

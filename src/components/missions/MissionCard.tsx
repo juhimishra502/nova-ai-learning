@@ -41,7 +41,7 @@ export function MissionCard({
       padded={false}
       interactive
       tone={mission.visualTheme.accent}
-      className="flex flex-col"
+      className="group flex flex-col"
     >
       <MissionArt
         motif={mission.visualTheme.motif}
@@ -59,7 +59,7 @@ export function MissionCard({
             <Badge tone="neutral">Coming soon</Badge>
           )}
           {rec.isTrySomethingNew ? (
-            <Badge tone="purple" icon="✨">
+            <Badge tone="purple">
               Try something new
             </Badge>
           ) : null}
@@ -98,7 +98,7 @@ export function MissionCard({
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
           <span className="text-sm text-ink-muted">
-            ⏱ {rec.estimatedTimeLabel}
+            Duration · {rec.estimatedTimeLabel}
           </span>
           {rec.availability === "available" ? (
             <Link

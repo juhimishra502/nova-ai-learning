@@ -99,6 +99,46 @@ export function buildCaseStudy(
     };
   }
 
+  if (artifact.classifier) {
+    const d = artifact.classifier;
+    const challenge = d.challengeId
+      .split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+    const changed = d.improvement || "Added a tested example to the training data.";
+    return {
+      kind: "creation",
+      title: artifact.title,
+      missionName: "AI Classifier Studio",
+      createdAt: artifact.createdAt,
+      firstIdea: `${challenge}: ${d.decisionQuestion}`,
+      decisions: [
+        `Labels: ${d.labels.map((label) => label.name).join(" and ")}`,
+        `${d.trainingExamples.length} labelled training examples`,
+      ],
+      contribution: "Nova ran a transparent word-pattern simulation locally. It did not invent the learner's examples or make a real-world decision.",
+      questioned: d.tests.some((test) => !test.correct)
+        ? "The learner found at least one prediction that needed correction."
+        : "The learner checked confidence and matched words instead of accepting the prediction blindly.",
+      tested: d.tests.map((test) => {
+        const predicted = d.labels.find((label) => label.id === test.predictedLabelId)?.name ?? test.predictedLabelId;
+        return `“${test.input}” → ${predicted} (${test.confidence}% pattern match)`;
+      }),
+      changed: [changed],
+      finalExplanation: d.reflection,
+      trail: {
+        myFirstIdea: `${challenge}: ${d.decisionQuestion}`,
+        myDecisions: d.trainingExamples.map((item) => item.text),
+        novasContribution: "A local, explainable word-pattern simulation and prediction comparison.",
+        whatITested: d.tests.map((test) => test.input),
+        whatIChanged: [changed],
+        whyIChanged: d.reflection,
+        myFinalExplanation: d.reflection,
+      },
+      thinkingPowers,
+    };
+  }
+
   // Fallback for a non-mission artifact (shouldn't occur in the MVP).
   return {
     kind: "creation",

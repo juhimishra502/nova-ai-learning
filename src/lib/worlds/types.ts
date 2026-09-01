@@ -95,6 +95,8 @@ export interface WorldCrewLook {
 export interface World {
   id: WorldId;
   name: string;
+  /** Authored feature-film environment used by both the hero and app shell. */
+  cinematicImage: string;
   /** Short evocative tagline for the world chip. */
   tagline: string;
   /** Emoji used in compact controls / fallbacks (decorative). */

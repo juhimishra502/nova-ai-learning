@@ -35,6 +35,7 @@ import type {
 } from "@/lib/mission/prompt-quest/types";
 import type { PilotFeedback } from "@/lib/pilot/types";
 import type { CurriculumEvidence, LearnerGoal } from "@/lib/curriculum/types";
+import type { ClassifierArtifactData } from "@/lib/ai-classifier/model";
 
 /** Simple JSON-safe metadata bag for optional event context. */
 export type Metadata = Record<string, string | number | boolean>;
@@ -289,6 +290,8 @@ export interface CreationArtifact {
   frostclaw?: FrostclawArtifactData;
   /** Typed data to re-render a Prompt Quest creation on the detail page. */
   promptQuest?: PromptQuestArtifactData;
+  /** Typed data for a learner-built, local word-pattern classifier. */
+  classifier?: ClassifierArtifactData;
 }
 
 /** A Thinking Power computed from observable evidence. `observationCount`

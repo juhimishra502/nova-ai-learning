@@ -37,6 +37,8 @@ import {
 
 const STANDALONE_KEY = "nova.world.v1";
 const STANDALONE_EVENT = "nova:world-change";
+const IMMERSIVE_KEY = "nova.immersive.v1";
+const IMMERSIVE_EVENT = "nova:immersive-change";
 
 interface WorldContextValue {
   world: World;
@@ -49,6 +51,9 @@ interface WorldContextValue {
   setAnimationsPaused: (paused: boolean) => void;
   /** True when the crew should run its animation loops. */
   animationsEnabled: boolean;
+  /** App-wide 5D presentation: depth, parallax, motion, lighting and haptics. */
+  immersiveEnabled: boolean;
+  setImmersiveEnabled: (enabled: boolean) => void;
   motionLevel: MotionLevel;
   motionProfile: MotionProfile;
 }
@@ -75,6 +80,25 @@ function subscribeStandalone(callback: () => void): () => void {
   };
 }
 
+function readImmersive(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(IMMERSIVE_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+function subscribeImmersive(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  window.addEventListener("storage", callback);
+  window.addEventListener(IMMERSIVE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(IMMERSIVE_EVENT, callback);
+  };
+}
+
 export function WorldProvider({ children }: { children: ReactNode }) {
   const { state, updateLearner } = useAppState();
   const activeLearner =
@@ -92,6 +116,13 @@ export function WorldProvider({ children }: { children: ReactNode }) {
   );
   const [localWorld, setLocalWorld] = useState<WorldId | null>(null);
   const standaloneWorld = localWorld ?? storedWorld;
+  const storedImmersive = useSyncExternalStore(
+    subscribeImmersive,
+    readImmersive,
+    () => true,
+  );
+  const [localImmersive, setLocalImmersive] = useState<boolean | null>(null);
+  const immersiveEnabled = localImmersive ?? storedImmersive;
 
   // The learner's saved world wins when present and valid.
   const learnerWorld =
@@ -130,9 +161,19 @@ export function WorldProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function setImmersiveEnabled(enabled: boolean) {
+    setLocalImmersive(enabled);
+    try {
+      window.localStorage.setItem(IMMERSIVE_KEY, enabled ? "on" : "off");
+    } catch {
+      /* storage may be unavailable; the in-memory choice still works */
+    }
+    window.dispatchEvent(new Event(IMMERSIVE_EVENT));
+  }
+
   const motionLevel = motionLevelForAge(activeLearner?.age);
   const motionProfile = MOTION_PROFILES[motionLevel];
-  const animationsEnabled = !prefersReducedMotion && !animationsPaused;
+  const animationsEnabled = immersiveEnabled && !prefersReducedMotion && !animationsPaused;
 
   const value: WorldContextValue = {
     world,
@@ -142,6 +183,8 @@ export function WorldProvider({ children }: { children: ReactNode }) {
     animationsPaused,
     setAnimationsPaused,
     animationsEnabled,
+    immersiveEnabled,
+    setImmersiveEnabled,
     motionLevel,
     motionProfile,
   };

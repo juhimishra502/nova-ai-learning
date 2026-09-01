@@ -21,11 +21,11 @@ export function OptionChip({
       aria-pressed={selected}
       onClick={onToggle}
       className={cn(
-        "inline-flex min-h-touch items-center gap-2 rounded-pill px-4 py-2 font-display font-semibold",
-        "transition-colors duration-[var(--duration-base)]",
+        "inline-flex min-h-touch items-center gap-2 rounded-[0.7rem] px-4 py-2 font-display font-semibold",
+        "border transition duration-[var(--duration-base)]",
         selected
-          ? "bg-cyan-400/15 text-cyan-200 ring-2 ring-cyan-400"
-          : "bg-surface-raised text-ink-muted ring-1 ring-border hover:bg-surface-hover hover:text-ink",
+          ? "border-cyan-400/70 bg-cyan-400/12 text-cyan-200 shadow-glow-cyan"
+          : "border-border bg-space-850/72 text-ink-muted hover:-translate-y-0.5 hover:border-border-strong hover:bg-space-700/72 hover:text-ink",
       )}
     >
       {icon ? (
@@ -34,11 +34,13 @@ export function OptionChip({
         </span>
       ) : null}
       {children}
-      {selected ? (
-        <span aria-hidden="true" className="text-cyan-300">
-          ✓
-        </span>
-      ) : null}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "ml-1 h-1.5 w-1.5 rounded-full transition",
+          selected ? "bg-cyan-300 shadow-[0_0_10px_var(--color-primary)]" : "bg-ink/16",
+        )}
+      />
     </button>
   );
 }
@@ -60,19 +62,33 @@ export function ToggleRow({
   return (
     <label
       className={cn(
-        "flex min-h-touch cursor-pointer items-start gap-3 rounded-field p-3",
-        "ring-1 transition-colors duration-[var(--duration-base)]",
+        "flex min-h-touch cursor-pointer items-start gap-3 rounded-[0.75rem] border p-3",
+        "transition duration-[var(--duration-base)]",
         checked
-          ? "bg-cyan-400/10 ring-cyan-400/50"
-          : "bg-surface-raised/60 ring-border hover:bg-surface-hover",
+          ? "border-cyan-400/50 bg-cyan-400/9"
+          : "border-border bg-space-850/72 hover:border-border-strong hover:bg-space-700/72",
       )}
     >
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-5 w-5 shrink-0 accent-cyan-400"
+        className="sr-only"
       />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "relative mt-0.5 h-6 w-11 shrink-0 rounded-full border transition",
+          checked ? "border-cyan-400/65 bg-cyan-400/25" : "border-border bg-space-800",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute left-1 top-1 h-4 w-4 rounded-full bg-ink/70 shadow-sm transition-transform duration-300",
+            checked && "translate-x-5 bg-ink shadow-[0_0_12px_var(--color-primary)]",
+          )}
+        />
+      </span>
       <span className="min-w-0">
         <span className="flex items-center gap-2 font-display font-semibold text-ink">
           {icon ? (
@@ -113,11 +129,11 @@ export function ChoiceCard({
   return (
     <label
       className={cn(
-        "flex min-h-touch cursor-pointer items-start gap-3 rounded-card p-4",
-        "ring-1 transition-colors duration-[var(--duration-base)]",
+        "flex min-h-touch cursor-pointer items-start gap-3 rounded-[0.8rem] border p-4",
+        "transition duration-[var(--duration-base)]",
         checked
-          ? "bg-cyan-400/10 ring-2 ring-cyan-400"
-          : "bg-surface-raised/60 ring-border hover:bg-surface-hover",
+          ? "border-cyan-400/70 bg-cyan-400/10 shadow-glow-cyan"
+          : "border-border bg-space-850/72 hover:-translate-y-0.5 hover:border-border-strong hover:bg-space-700/72",
       )}
     >
       <input
@@ -126,7 +142,7 @@ export function ChoiceCard({
         value={value}
         checked={checked}
         onChange={() => onSelect(value)}
-        className="mt-1 h-5 w-5 shrink-0 accent-cyan-400"
+        className="mt-1 h-4 w-4 shrink-0 accent-cyan-400"
       />
       <span className="min-w-0">
         <span className="flex items-center gap-2 font-display text-lg font-semibold text-ink">

@@ -20,6 +20,7 @@ import LearnerSetupPage from "@/app/setup/learner/page";
 import CalibrationPage from "@/app/setup/calibration/page";
 import { initialSetupDraft, SETUP_DRAFT_KEY } from "@/lib/data/setupDraft";
 import { STORAGE_KEY } from "@/lib/data/schema";
+import { WORLD_BUILDER_SEED_KEY } from "@/lib/world-builder/model";
 
 function seedDraft(mutate: (d: ReturnType<typeof initialSetupDraft>) => void) {
   const d = initialSetupDraft();
@@ -133,9 +134,10 @@ describe("completed flow", () => {
     await screen.findByText(/What should we build first/i);
     await user.click(screen.getByRole("button", { name: /Change world/i }));
     await user.click(screen.getByRole("button", { name: /Starfall Kingdom/i }));
-    await user.click(screen.getByRole("button", { name: /Enter Nova/i }));
+    await user.click(screen.getByRole("button", { name: /Start building/i }));
 
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(push).toHaveBeenCalledWith("/create/world-builder");
+    expect(window.localStorage.getItem(WORLD_BUILDER_SEED_KEY)).toBe("Lost items");
     await waitFor(() => {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       expect(raw).toBeTruthy();

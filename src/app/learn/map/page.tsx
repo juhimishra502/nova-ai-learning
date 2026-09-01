@@ -6,6 +6,7 @@ import { PageContainer, PageHeader } from "@/components/ui/PageContainer";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
+import { CinematicOptionArt } from "@/components/visuals/CinematicOptionArt";
 import { useAppState } from "@/lib/data/AppStateProvider";
 import { bandForAge } from "@/lib/data/bands";
 import {
@@ -33,6 +34,33 @@ const STATE_TONE: Record<ConceptState, "neutral" | "cyan" | "purple" | "success"
   demonstrated: "success",
 };
 
+const SUBJECT_WORLDS = [
+  { number: "01", image: "/experience/subject-ai.jpg", title: "AI", body: "Models, data and responsible decisions" },
+  { number: "02", image: "/experience/subject-maths.jpg", title: "Maths", body: "Patterns, numbers and visual proofs" },
+  { number: "03", image: "/experience/subject-science.jpg", title: "Science", body: "Predict, experiment and explain" },
+  { number: "04", image: "/experience/subject-humanities.jpg", title: "Humanities", body: "History, geography and systems" },
+];
+
+const RECOMMENDATION_VISUAL: Record<string, string> = {
+  frostclaw: "/experience/build-world.jpg",
+  "prompt-quest": "/experience/thinking-communicator.jpg",
+  "fairness-detective": "/experience/thinking-detective.jpg",
+  "verification-lab": "/experience/lab-predict.jpg",
+};
+
+const CONCEPT_VISUAL: Record<ConceptId, string> = {
+  "ai-and-rules": "/experience/subject-ai.jpg",
+  "data-and-patterns": "/experience/subject-maths.jpg",
+  "prompt-construction": "/experience/thinking-communicator.jpg",
+  "generation-and-iteration": "/experience/thinking-improver.jpg",
+  "testing-ai-outputs": "/experience/lab-experiment.jpg",
+  "bias-and-fairness": "/experience/thinking-detective.jpg",
+  "hallucinations-and-verification": "/experience/lab-predict.jpg",
+  "privacy-and-responsible-ai": "/experience/subject-ai.jpg",
+  "ai-product-design": "/experience/build-classifier.jpg",
+  "creative-capstone": "/experience/build-world.jpg",
+};
+
 function nearestSession(minutes: number | undefined): number {
   if (!minutes) return 30;
   return [15, 30, 45].reduce((best, n) => (Math.abs(n - minutes) < Math.abs(best - minutes) ? n : best), 30);
@@ -57,10 +85,18 @@ function buildRecommendation(state: AppState, learner: LearnerProfile): Recommen
 function RecommendationCard({ rec, kind }: { rec: RecommendedMission; kind: string }) {
   const entry = MISSION_REGISTRY[rec.missionId];
   return (
-    <Card>
-      <div className="flex items-center justify-between gap-2">
+    <Card padded={false} className="group overflow-hidden">
+      <CinematicOptionArt
+        src={RECOMMENDATION_VISUAL[rec.missionId] ?? "/experience/subject-ai.jpg"}
+        className="h-40"
+      >
+        <div className="flex h-full items-start justify-end p-3">
+          <Badge tone="neutral">{kind}</Badge>
+        </div>
+      </CinematicOptionArt>
+      <div className="p-5">
+        <div className="flex items-center justify-between gap-2">
         <h3 className="font-display text-h3 text-ink">{entry.presentationVariants.studio.title}</h3>
-        <Badge tone="neutral">{kind}</Badge>
       </div>
       <p className="mt-1 text-ink-muted">{rec.learnerExplanation}</p>
       <p className="mt-1 text-xs text-ink-faint">
@@ -76,6 +112,7 @@ function RecommendationCard({ rec, kind }: { rec: RecommendedMission; kind: stri
         </ul>
       </details>
       <ButtonLink href={entry.route} className="mt-4">Start this mission</ButtonLink>
+      </div>
     </Card>
   );
 }
@@ -115,12 +152,46 @@ export default function LearnMapPage() {
   const rec = buildRecommendation(state, learner);
 
   return (
-    <PageContainer>
+    <PageContainer width="wide">
       <PageHeader
-        eyebrow="Learning map"
-        title="Your AI-learning journey"
-        subtitle="Concepts, missions, and what to try next. No grades, no rankings — just what you've done."
+        eyebrow="Playful learning · Classes 5–12"
+        title="Choose what you want to understand"
+        subtitle="Explore a subject world, learn through visuals, and build something with the idea. No grades and no rankings."
       />
+
+      <Card tone="cyan" className="mb-7 overflow-hidden">
+        <div className="grid items-center gap-7 lg:grid-cols-[0.78fr_1.22fr]">
+          <div>
+            <Badge tone="purple">CBSE &amp; ICSE concepts</Badge>
+            <h2 className="nova-editorial-heading mt-4 text-h1 text-ink">Four worlds to explore</h2>
+            <p className="mt-3 max-w-xl text-ink-muted">
+              Browse reviewed Maths, Science, History, Geography and AI concepts, then learn each one through a visual explanation.
+            </p>
+            <ButtonLink href="/learn/explain" trailingIcon="→" className="mt-6">
+              Browse the syllabus
+            </ButtonLink>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2" aria-label="Subject worlds">
+            {SUBJECT_WORLDS.map((subject) => (
+              <CinematicOptionArt
+                key={subject.title}
+                src={subject.image}
+                className="group h-44 rounded-card ring-1 ring-border/80"
+              >
+                <div className="flex h-full flex-col justify-between p-4">
+                  <span className="w-fit rounded-full border border-primary/45 bg-black/55 px-2.5 py-1 font-mono text-[0.58rem] font-bold tracking-[0.16em] text-white backdrop-blur-md">
+                    WORLD {subject.number}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-white">{subject.title}</h3>
+                    <p className="mt-1 text-sm text-white/72">{subject.body}</p>
+                  </div>
+                </div>
+              </CinematicOptionArt>
+            ))}
+          </div>
+        </div>
+      </Card>
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <Card><p className="text-sm text-ink-muted">Explored</p><p className="font-display text-h3 text-ink">{counts.explored}</p></Card>
@@ -162,15 +233,24 @@ export default function LearnMapPage() {
             return (
               <li key={c.id}>
                 <Link href={`/learn/concepts/${c.id}`} className="block rounded-card outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
-                  <Card interactive>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display text-ink">{CONCEPTS[c.id].title}</h3>
-                      <Badge tone={STATE_TONE[st]}>{STATE_LABEL[st]}</Badge>
+                  <Card interactive padded={false} className="group overflow-hidden">
+                    <div className="grid sm:grid-cols-[9rem_1fr]">
+                      <CinematicOptionArt
+                        src={CONCEPT_VISUAL[c.id as ConceptId]}
+                        className="h-32 sm:h-full sm:min-h-[8.75rem]"
+                        sizes="(min-width: 640px) 144px, 100vw"
+                      />
+                      <div className="p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-display text-ink">{CONCEPTS[c.id].title}</h3>
+                          <Badge tone={STATE_TONE[st]}>{STATE_LABEL[st]}</Badge>
+                        </div>
+                        <p className="mt-1 text-sm text-ink-muted">{c.objective}</p>
+                        <p className="mt-1 text-xs text-ink-faint">
+                          {playable ? "Playable now" : c.status === "preview" ? "Preview" : "Planned"} · ~{c.estimatedMinutes} min · {band} presentation
+                        </p>
+                      </div>
                     </div>
-                    <p className="mt-1 text-sm text-ink-muted">{c.objective}</p>
-                    <p className="mt-1 text-xs text-ink-faint">
-                      {playable ? "Playable now" : c.status === "preview" ? "Preview" : "Planned"} · ~{c.estimatedMinutes} min · {band} presentation
-                    </p>
                   </Card>
                 </Link>
               </li>

@@ -38,9 +38,7 @@ const PLAYABLE_MISSIONS: Record<
   },
 };
 import {
-  AVATAR_EMOJI,
   PROJECT_FORMAT_LABELS,
-  type AvatarId,
 } from "@/lib/data/constants";
 import type { LearnerProfile } from "@/lib/data/types";
 
@@ -254,6 +252,30 @@ function Home({
       <div className="mb-6">
         <WorldExperience variant="home" />
       </div>
+
+      <Card
+        tone="purple"
+        className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <p className="text-sm font-bold uppercase tracking-wide text-purple-300">
+            Your idea, built live
+          </p>
+          <h2 className="mt-1 text-h2 text-ink">Create your own 3D universe</h2>
+          <p className="mt-2 max-w-2xl text-ink-muted">
+            Choose the hero, look, companion, and challenge. Watch every choice
+            change the animated character.
+          </p>
+        </div>
+        <ButtonLink
+          href="/create/world-builder"
+          size="lg"
+          trailingIcon="→"
+          className="shrink-0"
+        >
+          Start building
+        </ButtonLink>
+      </Card>
 
       {savedNote ? (
         <div
@@ -494,15 +516,18 @@ function ProfileSwitcher({
           aria-label={`Switch to ${l.displayName}`}
           onClick={() => onSwitch(l.id)}
           className={
-            "grid h-10 w-10 place-items-center rounded-pill text-xl ring-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-cyan-400 " +
+            "relative grid h-10 w-10 place-items-center rounded-[0.7rem] text-sm font-bold ring-1 outline-none transition focus-visible:ring-2 focus-visible:ring-cyan-400 " +
             (l.id === activeId
-              ? "bg-cyan-400/20 ring-2 ring-cyan-400"
-              : "bg-surface-raised ring-border hover:bg-surface-hover")
+              ? "bg-cyan-400/16 text-cyan-300 ring-2 ring-cyan-400"
+              : "bg-space-850/72 text-ink-muted ring-border hover:bg-space-700/72 hover:text-ink")
           }
         >
           <span aria-hidden="true">
-            {AVATAR_EMOJI[l.avatarId as AvatarId] ?? "✨"}
+            {l.displayName.slice(0, 1).toUpperCase()}
           </span>
+          {l.id === activeId ? (
+            <span aria-hidden="true" className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-success shadow-[0_0_10px_var(--color-success)]" />
+          ) : null}
         </button>
       ))}
     </div>

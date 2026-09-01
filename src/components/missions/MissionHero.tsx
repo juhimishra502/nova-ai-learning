@@ -27,10 +27,10 @@ export function MissionHero({
     <Card
       tone={mission.visualTheme.accent}
       padded={false}
-      className="overflow-hidden"
+      className="group overflow-hidden"
     >
-      <div className="grid md:grid-cols-2">
-        <div className="min-h-[10rem] md:h-full">
+      <div className="grid md:grid-cols-[1.08fr_0.92fr]">
+        <div className="min-h-[15rem] md:h-full">
           <MissionArt
             motif={mission.visualTheme.motif}
             band={band}
@@ -43,8 +43,8 @@ export function MissionHero({
 
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="cyan" icon="⭐">
-              Recommended for you
+            <Badge tone="cyan">
+              Primary sequence
             </Badge>
             {rec.availability === "available" ? (
               <Badge tone="success">Available</Badge>
@@ -53,8 +53,8 @@ export function MissionHero({
             )}
           </div>
 
-          <h2 className="mt-4 text-h2 text-ink">{rec.title}</h2>
-          <p className="mt-2 text-cyan-300">{rec.reason}</p>
+          <h2 className="mt-5 text-h2 text-ink">{rec.title}</h2>
+          <p className="mt-2 text-sm font-semibold uppercase tracking-[0.08em] text-cyan-300">{rec.reason}</p>
 
           <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
             <div>

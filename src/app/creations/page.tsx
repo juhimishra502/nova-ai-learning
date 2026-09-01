@@ -33,7 +33,12 @@ function matchesFilter(a: CreationArtifact, f: Filter): boolean {
   return true;
 }
 
-const TYPE_TEXT: Record<CreationType, string> = { creature: "creature", poster: "poster", creation: "creation" };
+const TYPE_TEXT: Record<CreationType, string> = {
+  creature: "creature",
+  poster: "poster",
+  classifier: "ai model classifier",
+  creation: "creation",
+};
 
 export default function CreationsPage() {
   const { state, hydrated } = useAppState();

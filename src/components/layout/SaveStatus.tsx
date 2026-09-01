@@ -35,7 +35,7 @@ export function SaveStatus() {
           progress is still here until you leave.
         </div>
       ) : isDemo ? (
-        <div className="pointer-events-none fixed bottom-3 left-3 z-40 rounded-pill bg-white/5 px-2.5 py-1 text-xs text-ink-faint ring-1 ring-border">
+        <div className="pointer-events-none fixed bottom-3 left-3 z-40 rounded-pill bg-space-850/72 px-2.5 py-1 text-xs text-ink-faint ring-1 ring-border">
           Local demo · fictional data
         </div>
       ) : null}

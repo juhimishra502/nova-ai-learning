@@ -13,7 +13,7 @@ const tones: Record<BadgeTone, string> = {
   purple: "bg-purple-400/15 text-purple-300 ring-purple-400/30",
   success: "bg-success/15 text-success ring-success/30",
   warning: "bg-warning/15 text-warning ring-warning/30",
-  neutral: "bg-white/5 text-ink-muted ring-border",
+  neutral: "bg-space-800/75 text-ink-muted ring-border",
 };
 
 export function Badge({
@@ -26,7 +26,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-sm font-semibold ring-1",
+        "inline-flex items-center gap-1.5 rounded-[0.5rem] px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] ring-1 backdrop-blur-xl",
         tones[tone],
         className,
       )}

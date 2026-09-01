@@ -173,7 +173,7 @@ function WorldEnvironment({ world, active }: { world: World; active: boolean }) 
           rotationIntensity={active ? 0.35 : 0}
           floatIntensity={active ? 0.35 : 0}
         >
-          <MotifProp
+          <WorldMotif3D
             motif={motif}
             position={position}
             color={index % 3 === 0 ? world.colors.accent : world.scene.particles}
@@ -195,7 +195,7 @@ function WorldEnvironment({ world, active }: { world: World; active: boolean }) 
   );
 }
 
-function MotifProp({
+export function WorldMotif3D({
   motif,
   position,
   color,

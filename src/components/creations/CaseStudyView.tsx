@@ -10,6 +10,18 @@ import type { CaseStudy } from "@/lib/creations/caseStudy";
 function ArtifactPreview({ artifact, size }: { artifact: CreationArtifact; size: string }) {
   if (artifact.frostclaw) return <FrostclawPreview creature={artifact.frostclaw.creature} className={size} />;
   if (artifact.promptQuest) return <MoonlightPosterPreview result={finalPosterResult(artifact.promptQuest)} className={size} />;
+  if (artifact.classifier) {
+    return (
+      <div className={`mx-auto grid grid-cols-2 gap-3 ${size}`} aria-label="Saved classifier labels">
+        {artifact.classifier.labels.map((label) => (
+          <div key={label.id} className="rounded-card p-5 text-center ring-1 ring-border" style={{ backgroundColor: `${label.color}22` }}>
+            <span className="text-4xl" aria-hidden>{label.icon}</span>
+            <p className="mt-2 font-display font-semibold text-ink">{label.name}</p>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return <div className="grid h-40 place-items-center text-6xl" aria-hidden="true">🎨</div>;
 }
 

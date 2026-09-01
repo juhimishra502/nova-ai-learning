@@ -1,19 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { detectWebGL } from "@/components/crew/webgl";
-import type { CrewBehavior } from "@/components/crew/characterConfig";
+import Image from "next/image";
+import { useState } from "react";
 import { WORLDS } from "@/lib/worlds/registry";
 import type { WorldId } from "@/lib/worlds/types";
+import {
+  CINEMATIC_CAMERA_BEATS,
+  CinematicWorldBackdrop,
+} from "./CinematicWorldBackdrop";
 import { useWorld } from "./WorldProvider";
-
-const WorldCanvas = dynamic(
-  () => import("./WorldCanvas").then((module) => module.WorldCanvas),
-  { ssr: false, loading: () => <WorldLoading /> },
-);
-
-const subscribeOnce = () => () => undefined;
 
 export function WorldExperience({
   variant = "hero",
@@ -28,31 +23,18 @@ export function WorldExperience({
     setAnimationsPaused,
     animationsEnabled,
     prefersReducedMotion,
-    motionProfile,
   } = useWorld();
-  const webgl = useSyncExternalStore(subscribeOnce, detectWebGL, () => false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [behavior, setBehavior] = useState<CrewBehavior>("wave");
-
-  useEffect(() => {
-    if (behavior === "idle") return;
-    const timer = window.setTimeout(
-      () => setBehavior("idle"),
-      behavior === "celebrate" ? 1500 : 1900,
-    );
-    return () => window.clearTimeout(timer);
-  }, [behavior]);
+  const [cameraBeat, setCameraBeat] = useState(0);
 
   function chooseWorld(id: WorldId) {
     setWorld(id);
     setPickerOpen(false);
-    setBehavior("celebrate");
+    setCameraBeat(0);
   }
 
-  function greetCrew() {
-    setBehavior((current) =>
-      current === "wave" ? "celebrate" : current === "celebrate" ? "point" : "wave",
-    );
+  function changeCamera() {
+    setCameraBeat((current) => (current + 1) % CINEMATIC_CAMERA_BEATS);
   }
 
   return (
@@ -62,43 +44,58 @@ export function WorldExperience({
         .join(", ")}`}
       className={
         "nova-world-frame relative isolate overflow-hidden rounded-card-lg border border-border/80 shadow-raised " +
-        (variant === "home" ? "min-h-[19rem]" : "min-h-[25rem] sm:min-h-[29rem]")
+        (variant === "home"
+          ? "min-h-[32rem] sm:min-h-[37rem]"
+          : "min-h-[32rem] sm:min-h-[39rem]")
       }
       style={{
         background: `radial-gradient(circle at 72% 18%, ${world.colors.accent}36, transparent 32%), linear-gradient(155deg, ${world.scene.sky[0]}, ${world.scene.sky[1]} 72%)`,
       }}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(255,255,255,0.13),transparent_1.5px)] bg-[length:34px_34px] opacity-40" />
-
       {variant === "home" ? (
-        <div className="pointer-events-none absolute left-4 top-4 z-20 max-w-[15rem] rounded-card bg-space-950/72 p-4 backdrop-blur-md sm:left-6 sm:top-6">
-          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-cyan-300">
-            {world.emoji} {world.name}
+        <div
+          className="pointer-events-none absolute left-4 top-4 z-20 max-w-[22rem] rounded-[1.4rem] border border-white/15 bg-[#07101e]/64 p-4 shadow-2xl backdrop-blur-xl sm:left-7 sm:top-7 sm:p-5"
+        >
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-cyan-300">
+            Nova original · Live world
           </p>
-          <p className="mt-2 font-display text-lg leading-snug text-ink">
-            {world.crew.greeting}
+          <p className="mt-3 font-display text-2xl leading-[1.05] text-white sm:text-3xl">
+            Enter {world.name}
           </p>
+          <p className="mt-3 text-sm leading-relaxed text-white/78 sm:text-base">
+            {world.tagline}. {world.crew.greeting}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-1.5" aria-label="World cast">
+            {world.cast.map((character) => (
+              <span
+                key={character.name}
+                className="rounded-full border border-white/12 bg-white/8 px-2.5 py-1 text-[0.68rem] font-bold text-white/82"
+              >
+                {character.name}
+              </span>
+            ))}
+          </div>
         </div>
       ) : (
-        <div className="pointer-events-none absolute left-5 top-5 z-20 rounded-pill border border-white/15 bg-space-950/55 px-4 py-2 backdrop-blur-md">
+        <div className="pointer-events-none absolute left-5 top-5 z-20 rounded-card border border-border bg-space-850/78 px-4 py-3 shadow-sm backdrop-blur-xl">
           <p className="text-sm font-bold text-ink">
             <span aria-hidden="true">{world.emoji}</span> {world.name}
           </p>
+          <div className="mt-1 flex flex-wrap gap-x-2 text-[0.68rem] font-semibold text-ink-muted">
+            {world.cast.map((character) => (
+              <span key={character.name}>{character.name}</span>
+            ))}
+          </div>
         </div>
       )}
 
       <div className="absolute inset-0 z-10">
-        {webgl ? (
-          <WorldCanvas
-            world={world}
-            behavior={behavior}
-            animationsEnabled={animationsEnabled}
-            motionProfile={motionProfile}
-            variant={variant}
-          />
-        ) : (
-          <WorldFallback cast={world.cast} worldName={world.name} />
-        )}
+        <CinematicWorldBackdrop
+          src={world.cinematicImage}
+          cameraBeat={cameraBeat}
+          playing={animationsEnabled}
+          priority={variant === "home"}
+        />
       </div>
 
       <div className="absolute inset-x-3 bottom-3 z-30 flex flex-wrap items-end justify-between gap-2 sm:inset-x-5 sm:bottom-5">
@@ -118,7 +115,7 @@ export function WorldExperience({
               id={`world-picker-${variant}`}
               role="group"
               aria-label="Choose a Nova world"
-              className="absolute bottom-14 left-0 grid w-[min(31rem,calc(100vw-3rem))] grid-cols-2 gap-2 rounded-card border border-border bg-space-950/95 p-3 shadow-raised backdrop-blur-xl sm:grid-cols-4"
+              className="absolute bottom-14 left-0 grid w-[min(38rem,calc(100vw-3rem))] grid-cols-2 gap-2 rounded-[1rem] border border-white/14 bg-[#070b16]/95 p-3 shadow-2xl backdrop-blur-3xl sm:grid-cols-4"
             >
               {(Object.keys(WORLDS) as WorldId[]).map((id) => {
                 const option = WORLDS[id];
@@ -130,16 +127,21 @@ export function WorldExperience({
                     aria-pressed={active}
                     onClick={() => chooseWorld(id)}
                     className={
-                      "min-h-touch rounded-field px-3 py-2 text-left text-xs font-bold transition focus-visible:ring-2 focus-visible:ring-focus " +
+                      "group relative min-h-[6.4rem] overflow-hidden rounded-[0.7rem] border text-left text-xs font-bold transition focus-visible:ring-2 focus-visible:ring-focus " +
                       (active
-                        ? "bg-primary text-on-primary"
-                        : "bg-surface text-ink hover:bg-surface-hover")
+                        ? "border-primary text-white shadow-glow-cyan"
+                        : "border-white/10 text-white hover:border-white/25")
                     }
                   >
-                    <span className="block text-base" aria-hidden="true">
-                      {option.emoji}
-                    </span>
-                    {option.name}
+                    <Image
+                      src={option.cinematicImage}
+                      alt=""
+                      fill
+                      sizes="150px"
+                      className="object-cover object-[70%_45%] transition duration-700 group-hover:scale-110"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/12 to-transparent" />
+                    <span className="absolute inset-x-2.5 bottom-2.5">{option.name}</span>
                   </button>
                 );
               })}
@@ -150,10 +152,10 @@ export function WorldExperience({
         <div className="flex flex-wrap justify-end gap-2">
           <button
             type="button"
-            onClick={greetCrew}
+            onClick={changeCamera}
             className="min-h-touch rounded-pill border border-white/15 bg-space-950/78 px-4 py-2 font-display text-sm font-bold text-ink backdrop-blur-md transition hover:-translate-y-0.5 hover:border-cyan-400/60 focus-visible:ring-2 focus-visible:ring-focus"
           >
-            <span aria-hidden="true">👋</span> Greet the crew
+            <span aria-hidden="true">◉</span> Change camera
           </button>
           <button
             type="button"
@@ -172,67 +174,5 @@ export function WorldExperience({
           : `${world.name} animations are paused.`}
       </p>
     </section>
-  );
-}
-
-function WorldLoading() {
-  return (
-    <div className="grid h-full w-full place-items-center" role="status">
-      <span className="rounded-pill bg-space-950/65 px-4 py-2 text-sm font-bold text-ink-muted backdrop-blur">
-        Bringing the Nova crew on stage…
-      </span>
-    </div>
-  );
-}
-
-function WorldFallback({
-  cast,
-  worldName,
-}: {
-  cast: readonly { emoji: string; name: string }[];
-  worldName: string;
-}) {
-  return (
-    <div className="flex h-full items-center justify-center px-6 pb-20 pt-16">
-      <div
-        className="grid w-full max-w-xl items-end gap-3 text-center"
-        style={{ gridTemplateColumns: `repeat(${cast.length}, minmax(0, 1fr))` }}
-      >
-        {cast.map((character, index) => (
-          <FallbackCrew
-            key={character.name}
-            emoji={character.emoji}
-            name={character.name}
-            featured={index === Math.floor(cast.length / 2)}
-            delay={`${index * 120}ms`}
-          />
-        ))}
-      </div>
-      <span className="sr-only">Static fallback for {worldName}</span>
-    </div>
-  );
-}
-
-function FallbackCrew({
-  emoji,
-  name,
-  featured = false,
-  delay,
-}: {
-  emoji: string;
-  name: string;
-  featured?: boolean;
-  delay: string;
-}) {
-  return (
-    <div
-      className="nova-animate-float rounded-card border border-white/10 bg-white/8 p-3 shadow-card backdrop-blur"
-      style={{ animationDelay: delay, transform: featured ? "scale(1.08)" : undefined }}
-    >
-      <span className={featured ? "text-6xl" : "text-5xl"} aria-hidden="true">
-        {emoji}
-      </span>
-      <span className="mt-2 block font-display text-sm font-bold text-ink">{name}</span>
-    </div>
   );
 }

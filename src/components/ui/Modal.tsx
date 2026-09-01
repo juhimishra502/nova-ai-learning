@@ -92,7 +92,7 @@ export function Modal({
         aria-label="Close dialog"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-space-950/80 backdrop-blur-sm nova-animate-fade-in"
+        className="absolute inset-0 cursor-default bg-slate-950/42 backdrop-blur-sm nova-animate-fade-in"
       />
 
       <div
