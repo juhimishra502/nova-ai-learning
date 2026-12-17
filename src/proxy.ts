@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isAuthorized, GATE_REALM } from "@/lib/security/gate";
+import { updateSupabaseSession } from "@/lib/supabase/session";
 
 /**
  * Deployment operator gate (Next.js 16 Proxy — formerly Middleware).
@@ -15,22 +16,28 @@ import { isAuthorized, GATE_REALM } from "@/lib/security/gate";
  * read at request time. This gate is NOT learner authentication (learner
  * accounts remain disabled); it never stores or logs the password.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  // 1) Operator gate (unchanged). When SITE_GATE_PASSWORD is set, an
+  //    unauthorized request is rejected before anything else runs.
   const password = process.env.SITE_GATE_PASSWORD;
-  // Ungated when no password is configured (local/dev/CI).
-  if (!password) return NextResponse.next();
-
-  const user = process.env.SITE_GATE_USER || "nova";
-  if (isAuthorized(request.headers.get("authorization"), user, password)) {
-    return NextResponse.next();
+  if (password) {
+    const user = process.env.SITE_GATE_USER || "nova";
+    if (!isAuthorized(request.headers.get("authorization"), user, password)) {
+      return new NextResponse("Authentication required.", {
+        status: 401,
+        headers: {
+          "WWW-Authenticate": GATE_REALM,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
   }
-  return new NextResponse("Authentication required.", {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": GATE_REALM,
-      "Cache-Control": "no-store",
-    },
-  });
+
+  // 2) Refresh the Supabase auth session cookies (optimistic; NOT the auth
+  //    boundary). In local mode with no Supabase env this is a plain
+  //    NextResponse.next() passthrough, so local behavior is unchanged.
+  const { response } = await updateSupabaseSession(request);
+  return response;
 }
 
 export const config = {

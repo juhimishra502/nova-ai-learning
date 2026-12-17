@@ -8,6 +8,7 @@ ENV_PROD := .env.prod
 	dev dev-clean build build-standalone start \
 	typecheck lint test test-watch test-coverage test-e2e test-e2e-install \
 	content-validate security-check test-security eval-offline \
+	db-test db-migrations \
 	performance-check performance-baseline env-validate release-check release-manifest \
 	docker-build docker-run \
 	stop kill-port clean \
@@ -98,6 +99,17 @@ release-check: ## Run the pre-release readiness checks
 
 release-manifest: ## Generate the release manifest
 	cd $(ROOT_DIR) && npm run release:manifest
+
+# ── Database (Supabase Postgres) ─────────────────────────────
+# Migrations live in supabase/migrations/. db-test applies the shim + all
+# migrations to a throwaway local Postgres and runs the RLS/ownership suite —
+# real DB evidence, no mocks. Requires local Postgres 16 (initdb/psql on PATH).
+
+db-test: ## Apply migrations to a throwaway Postgres and run the RLS suite
+	cd $(ROOT_DIR) && bash supabase/tests/run.sh
+
+db-migrations: ## List the versioned SQL migrations in order
+	@ls -1 $(ROOT_DIR)/supabase/migrations/*.sql
 
 # ── Docker ───────────────────────────────────────────────────
 
