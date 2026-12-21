@@ -8,9 +8,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Emit a self-contained `.next/standalone` server (minimal server.js + only
   // the traced node_modules) so the Docker image stays small and needs no
-  // `npm install` at runtime. Vercel ignores this setting and uses its own
-  // build pipeline, so it is safe for both the container and Vercel paths.
-  output: "standalone",
+  // `npm install` at runtime. Vercel builds with its own pipeline and fails
+  // when standalone is set (missing next-server.js.nft.json), so it is off there.
+  output: process.env.VERCEL ? undefined : "standalone",
   async headers() {
     // Apply the security headers + CSP to every route. Local-only app: the CSP
     // permits no external script/style/img/font/connect origins (no OpenAI,
