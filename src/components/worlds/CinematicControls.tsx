@@ -124,7 +124,7 @@ export function ImmersionToggle({ compact = false }: { compact?: boolean }) {
   return (
     <button
       type="button"
-      aria-label={compact ? "Cinematic immersion" : `Atmosphere: ${immersiveEnabled ? "Immersive" : "Calm"}`}
+      aria-label={compact ? "Cinematic immersion" : undefined}
       aria-pressed={immersiveEnabled}
       data-active={immersiveEnabled ? "true" : "false"}
       onClick={() => setImmersiveEnabled(!immersiveEnabled)}
