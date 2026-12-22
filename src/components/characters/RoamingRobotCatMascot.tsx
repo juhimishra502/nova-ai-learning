@@ -72,7 +72,7 @@ export function RoamingRobotCatMascot() {
       ref={wrapper}
       aria-hidden="true"
       data-testid="roaming-robot-cat"
-      className={`pointer-events-none fixed z-[40] drop-shadow-[0_8px_16px_rgba(0,25,65,0.35)] ${
+      className={`pointer-events-none fixed z-[40] hidden md:block drop-shadow-[0_8px_16px_rgba(0,25,65,0.35)] ${
         movementDisabled ? "bottom-24 right-4" : "left-0 top-0"
       }`}
       style={{
